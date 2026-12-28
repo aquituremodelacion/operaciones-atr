@@ -186,6 +186,13 @@
   .seccion{margin-bottom:22px;background:var(--durazno)}
   .seccion .cab{background:var(--cafe);color:#fff;text-align:center;font-weight:700;font-size:12px;padding:5px}
   .seccion table{width:100%;border-collapse:collapse}
+  .fprov{display:inline-block;border:1px dashed #c58a00;background:#fff7e0;color:#7a4e00;border-radius:6px;padding:1px 6px;font-style:italic;font-size:11px;line-height:1.25;cursor:help;white-space:normal;text-align:center}
+  .fprov small{display:block;font-size:9.5px;font-style:normal;color:#8a6a2a}
+  a.fsol{font-weight:700;color:var(--cafe);text-decoration:underline dotted;white-space:nowrap}
+  .fsol-pasos{list-style:none;margin:8px 0;padding:0;border-left:2px solid var(--linea)}
+  .fsol-pasos li{padding:3px 0 3px 12px;position:relative;font-size:13px}
+  .fsol-pasos li:before{content:"";position:absolute;left:-6px;top:9px;width:10px;height:10px;border-radius:50%;background:#d9c7bb}
+  .fsol-pasos li.ok:before{background:#1e7b34}
   .seccion th{background:var(--naranjo);color:#fff;font-weight:700;font-size:9.5px;text-transform:uppercase;padding:4px 6px;text-align:center}
   .seccion td{padding:3px 6px}
   .seccion tbody tr:nth-child(even){background:var(--durazno2)}
@@ -3060,7 +3067,15 @@ function ordenarResumen(res){
   });
 }
 
+async function fichaContrato(cod){            // v196 · link al contrato del cliente en la hoja de la obra
+  const el = $("h-ctr"); if (!el || !cod) return;
+  try { const { data } = await db.from("v_obra_contrato").select("ruta,nombre").eq("codigo_atr", cod).maybeSingle();
+    if ($("h-ctr") !== el) return;
+    el.innerHTML = data ? `<a href="#" data-ctrver="${esc(data.ruta)}" title="${esc(data.nombre)}">📎 Ver contrato</a>` : `<span style="color:var(--gris)">Sin PDF</span>`;
+  } catch (_) { el.textContent = ""; }
+}
 function dibujar({ enc, res, oc, mov }){
+  setTimeout(() => fichaContrato(enc.codigo_atr), 0);
   const total = Number(enc.monto_total_contrato) || 0;
   const filasRes = ordenarResumen(res);
   const suma = k => filasRes.reduce((s, r) => s + Number(r[k] || 0), 0);
@@ -3100,6 +3115,7 @@ function dibujar({ enc, res, oc, mov }){
         ${fila("Fecha inicio obra", fecha(enc.fecha_inicio))}
         ${fila("Fecha término obra", fecha(enc.fecha_termino))}
         ${fila("Fecha contrato", fecha(enc.fecha_contrato))}
+        ${fila("Contrato (PDF)", `<span id="h-ctr" data-ctrobra="${esc(enc.codigo_atr)}">…</span>`)}
         ${fila("Fecha mail seguro", fecha(enc.fecha_mail_seguro))}
       </table></div>
     </div>
@@ -3130,14 +3146,14 @@ function dibujar({ enc, res, oc, mov }){
     ${aqcHTML(oc, mov)}
 
     <div class="seccion mov"><div class="cab">MOVIMIENTOS DE LA OBRA</div><table>
-      <thead><tr><th style="text-align:left">Ítem pago</th><th>Fecha</th><th>Monto en pesos</th><th>Fecha conciliación</th><th>Medio de pago</th><th>N° factura venta</th><th>N° factura compra</th><th>Fecha factura compra</th><th style="text-align:left">Proveedor</th></tr></thead>
+      <thead><tr><th style="text-align:left">Ítem pago</th><th>Fecha</th><th>Monto en pesos</th><th>Fecha conciliación</th><th title="Solicitud de pago (SP) en que se envió a Contabilidad o solicitud de factura (SF) en que se pidió">Solicitud</th><th>Medio de pago</th><th>N° factura venta</th><th>N° factura compra</th><th>Fecha factura compra</th><th style="text-align:left">Proveedor</th></tr></thead>
       <tbody>${mov.map(m => `<tr>
         <td>${esc(m.item_pago)}</td><td class="f">${fecha(m.fecha_pago)}</td><td class="n">${pesos(m.monto)}</td>
-        <td class="f">${m.no_bancario ? (m.por_transferir ? "Por conciliar" : "N/A") : fecha(m.fecha_conciliacion)}</td><td class="f">${esc(m.medio_pago || "")}</td>
+        <td class="f">${fichaFechaConc(m)}</td><td class="f">${fichaSolCelda(m)}</td><td class="f">${esc(m.medio_pago || "")}</td>
         <td class="c">${m.n_factura_venta ? (/^Pago cliente/.test(m.item_pago || "") ? esc(m.n_factura_venta) : fpdfTxt(m.n_factura_venta)) : "0"}</td><td class="c">${esc(m.n_factura_compra || "")}</td>
         <td class="f">${fecha(m.fecha_factura_compra)}</td><td>${esc(m.proveedor || "")}</td></tr>`).join("")
-        || `<tr><td colspan="9" class="c">Sin movimientos</td></tr>`}</tbody>
-    </table></div>
+        || `<tr><td colspan="10" class="c">Sin movimientos</td></tr>`}</tbody>
+    </table>${mov.some(m => m.solicitud && m.solicitud.prov) ? `<p class="nota-g" style="margin:6px 8px"><span class="fprov">⏳ fecha</span> = fecha provisoria: aún no está en la cartola; es el último movimiento del pago (envío a Contabilidad, pago, solicitud de factura…). No es la fecha de conciliación.</p>` : ""}</div>
 
     <div class="saldo-final"><span>SALDO A LA FECHA CONCILIADO</span><span>${pesos(saldoCons)}</span></div>
 
@@ -5663,9 +5679,11 @@ $("btn-xlsx").onclick = () => {
       [], ["Total descuento en materiales", "", "", "", "", A.desc], ["Aquí Club a cobrar (20% descuento OC cerradas)", "", "", "", "", A.base, A.total],
       ["Ya cobrado", "", "", "", "", "", A.cobrado], ["Pendiente por cobrar", "", "", "", "", "", A.pendiente]]);
   }
-  hoja("Movimientos", [["Ítem","Fecha","Monto","Fecha conciliación","Medio de pago","N° factura venta","N° factura compra","Fecha factura compra","Proveedor"],
-    ...mov.map(m => [m.item_pago, fecha(m.fecha_pago), +m.monto, m.no_bancario ? (m.por_transferir ? "Por conciliar" : "N/A") : fecha(m.fecha_conciliacion), m.medio_pago,
-                     m.n_factura_venta, m.n_factura_compra, fecha(m.fecha_factura_compra), m.proveedor])]);
+  hoja("Movimientos", [["Ítem","Fecha","Monto","Fecha conciliación","Medio de pago","N° factura venta","N° factura compra","Fecha factura compra","Proveedor","Solicitud","Fecha provisoria (no es conciliación)","Último movimiento"],
+    ...mov.map(m => { const so = m.solicitud || {};
+      return [m.item_pago, fecha(m.fecha_pago), +m.monto, m.no_bancario ? (m.por_transferir ? "Por conciliar" : "N/A") : fecha(m.fecha_conciliacion), m.medio_pago,
+              m.n_factura_venta, m.n_factura_compra, fecha(m.fecha_factura_compra), m.proveedor, [so.sp_codigo, so.sf_codigo].filter(Boolean).join(" · "),
+              so.prov ? fecha(so.prov.f) : "", so.prov ? so.prov.t : ""]; })]);
   XLSX.writeFile(wb, `Resumen Negocio - ${enc.codigo_atr} - ${enc.cliente || ""}.xlsx`);
 };
 
@@ -8800,6 +8818,71 @@ $("reg-xlsx").onclick = () => {
   XLSX.writeFile(wb, `Registro de Pagos - ${new Date().toLocaleDateString("es-CL").replace(/\//g, "-")}.xlsx`);
 };
 
+/* ---------- v195 · Hoja de cliente: solicitud de cada pago y fecha provisoria (195_ficha_solicitudes_y_duplicados.sql) ---------- */
+const fichaFh = x => x ? fecha(String(x).slice(0, 10)) : "";
+function fichaFechaConc(m){
+  if (m.no_bancario) return m.por_transferir ? (m.solicitud && m.solicitud.prov ? fichaProv(m.solicitud.prov, "Por conciliar") : "Por conciliar") : "N/A";
+  if (m.fecha_conciliacion) return fecha(m.fecha_conciliacion);
+  return m.solicitud && m.solicitud.prov ? fichaProv(m.solicitud.prov) : "";
+}
+function fichaProv(pv, pre){
+  return `<span class="fprov" title="Fecha provisoria: el pago aún no aparece en la cartola. Es el último movimiento registrado, no la fecha de conciliación.">⏳ ${fecha(pv.f)}<small>${esc(pre ? pre + " · " : "")}${esc(pv.t)}</small></span>`;
+}
+function fichaSolCelda(m){
+  const so = m.solicitud; if (!so) return "";
+  const L = [];
+  if (so.sp_id) L.push(`<a href="#" class="fsol" data-fsol="sp:${so.sp_id}:${m.id}" title="Ver la solicitud de pago">${esc(so.sp_codigo)}</a><small style="display:block;color:var(--gris)">${so.sp_enviada ? "enviada " + fichaFh(so.sp_enviada) : "creada " + fichaFh(so.sp_creada)}</small>`);
+  if (so.sf_id) L.push(`<a href="#" class="fsol" data-fsol="sf:${so.sf_id}:${m.id}" title="Ver la solicitud de factura">${esc(so.sf_codigo)}</a><small style="display:block;color:var(--gris)">pedida ${fichaFh(so.sf_creada)}</small>`);
+  return L.join("");
+}
+async function fichaSolAbrir(tipo, id, pagoId){
+  const P = (actual && actual.mov || []).find(x => +x.id === +pagoId) || {}, so = P.solicitud || {};
+  let h = "", botones = [{ t: "Cerrar", sec: 1 }];
+  if (tipo === "sp") {
+    const [s, l, e] = await Promise.all([db.from("v_solicitudes_pago").select("*").eq("id", id).maybeSingle(),
+      db.from("v_solicitud_pago_lineas").select("*").eq("solicitud_pago_id", id), db.from("solicitud_pago_evento").select("*").eq("solicitud_id", id).order("id")]);
+    if (s.error) return toast("No pude leer la solicitud: " + esc(s.error.message));
+    const S = s.data || {}, lin = (l.data || []).find(x => x.id_pago === so.id_pago) || {}, tot = (l.data || []).length;
+    const conc = P.fecha_conciliacion || (P.no_bancario && !P.por_transferir);
+    let diag;
+    if (conc) diag = `<b style="color:#1e7b34">Conciliado</b> el ${fecha(P.fecha_conciliacion)}: ya aparece en la cartola.`;
+    else if (so.pagado_en || lin.estado_pago === "Pagado") diag = `<b>Contabilidad lo marcó pagado</b>${so.pagado_en ? " el " + fichaFh(so.pagado_en) : ""}. Falta que aparezca en la cartola: se concilia al cargar la cartola de esa fecha (Conciliación bancaria).`;
+    else if (S.estado === "Anulada") diag = `<b style="color:#b3261e">La solicitud está anulada.</b> El pago debería haber vuelto a Control de Pagos.`;
+    else if (S.enviada_en) diag = `<b>Está en Contabilidad</b> desde el ${fichaFh(S.enviada_en)}, para pagar el ${fecha(S.fecha_pago)}. Aún no lo marcan pagado.`;
+    else diag = `<b>Solicitud creada</b> el ${fichaFh(S.creado_en)}, pero aún no se envía a Contabilidad${(S.vb_estado || "Pendiente") === "Pendiente" ? " (espera visto bueno)" : ""}.`;
+    h = `<h3>${esc(S.codigo || "Solicitud de pago")} · ${esc(so.id_pago || "")}</h3>
+      <p>${diag}</p>
+      <table class="cp" style="margin:8px 0"><tbody>
+        <tr><td>Estado de la solicitud</td><td><b>${esc(S.estado || "")}</b> · visto bueno ${esc(S.vb_estado || "Pendiente")}</td></tr>
+        <tr><td>Fecha de pago pedida</td><td>${fecha(S.fecha_pago)}</td></tr>
+        <tr><td>Este pago</td><td>${esc(lin.estado_pago || so.estado_pago || "")} · ${$$(Math.abs(+P.monto || 0))}${P.proveedor ? " · " + esc(P.proveedor) : ""}</td></tr>
+        <tr><td>Pagos en la solicitud</td><td>${tot}</td></tr></tbody></table>
+      <b>Recorrido</b><ul class="fsol-pasos">${(e.data || []).map(x => `<li class="ok">${fichaFh(x.fecha)} · ${esc(x.evento)}${x.detalle ? ` <small style="color:var(--gris)">${esc(x.detalle)}</small>` : ""}${x.usuario ? ` <small style="color:var(--gris)">(${esc(x.usuario)})</small>` : ""}</li>`).join("") || "<li>Sin eventos registrados.</li>"}
+        ${conc ? `<li class="ok">${fecha(P.fecha_conciliacion)} · Conciliado con la cartola</li>` : `<li>Pendiente: aparecer en la cartola (fecha de conciliación)</li>`}</ul>`;
+    botones = [{ t: "Cerrar", sec: 1 }, { t: "Abrir en Solicitudes de pago", fn: () => { SOLP.abiertas.add(+id); SOLP.filtro = "todas"; irA("solp"); return true; } }];
+  } else {
+    const [s, l, e] = await Promise.all([db.from("v_solicitudes_factura").select("*").eq("id", id).maybeSingle(),
+      db.from("v_solicitud_lineas").select("*").eq("solicitud_id", id), db.from("solicitud_factura_evento").select("*").eq("solicitud_id", id).order("id")]);
+    if (s.error) return toast("No pude leer la solicitud: " + esc(s.error.message));
+    const S = s.data || {}, lin = (l.data || []).find(x => x.id_pago === so.id_pago) || {};
+    const ix = PASO_SOL.indexOf(S.estado);
+    h = `<h3>${esc(S.codigo || "Solicitud de factura")} · ${esc(so.id_pago || "")}</h3>
+      <p>Pedida el <b>${fichaFh(S.creado_en)}</b>${S.enviada_en ? `, enviada a Contabilidad el <b>${fichaFh(S.enviada_en)}</b>` : ""}. Estado: <b>${esc(S.estado || "")}</b>${lin.folio ? ` · factura <b>F° ${esc(lin.folio)}</b>${lin.fecha_factura ? " del " + fecha(lin.fecha_factura) : ""}` : " · aún sin folio"}.</p>
+      <table class="cp" style="margin:8px 0"><tbody>
+        <tr><td>Ítem</td><td>${esc(lin.item || P.item_pago || "")}${lin.glosa ? " · " + esc(lin.glosa) : ""}</td></tr>
+        <tr><td>Receptor</td><td>${esc(lin.receptor || "")}</td></tr>
+        <tr><td>Total línea</td><td>${$$(+lin.total || 0)}</td></tr>
+        <tr><td>Movimiento en la obra</td><td>${P.fecha_conciliacion ? "Conciliado el " + fecha(P.fecha_conciliacion) : P.no_bancario ? (P.por_transferir ? "Por conciliar" : "N/A (no bancario)") : "Sin fecha de conciliación"}</td></tr></tbody></table>
+      <b>Pasos</b><ul class="fsol-pasos">${PASO_SOL.map((x, i) => `<li class="${ix >= i ? "ok" : ""}">${esc(x)}</li>`).join("")}</ul>
+      ${(e.data || []).length ? `<b>Recorrido</b><ul class="fsol-pasos">${e.data.map(x => `<li class="ok">${fichaFh(x.fecha)} · ${esc(x.evento)}${x.detalle ? ` <small style="color:var(--gris)">${esc(x.detalle)}</small>` : ""}</li>`).join("")}</ul>` : ""}`;
+    botones = [{ t: "Cerrar", sec: 1 }, { t: "Abrir en Solicitudes de factura", fn: () => { SOL.abiertas.add(+id); SOL.filtro = "todas"; irA("sol", S.tipo === "Obras" ? "obras" : "franq"); return true; } }];
+  }
+  modal(h, botones);
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-fsol]"); if (!a) return;
+  e.preventDefault(); const [t, id, pid] = a.dataset.fsol.split(":"); fichaSolAbrir(t, +id, +pid);
+});
 /* =====================================================================
    SOLICITUDES DE PAGO (lo que se pidió pagar; el panel genera los PDF y correos)
    ===================================================================== */
@@ -10457,6 +10540,34 @@ const ncAviso = r => { if (!r || !Number(r.n_nc)) return "";
 document.addEventListener("click", e => { const a = e.target.closest("[data-respver]"); if (!a) return;
   e.preventDefault(); e.stopPropagation(); respVer(a.dataset.respver); }, true);
 
+/* v196 · contrato del cliente (PDF) por obra · carpeta privada «contratos» (196_contrato_obra_pdf.sql) */
+const CTR_MAX = 15 * 1024 * 1024;
+async function obraContratoSubir(obraId, file){
+  if (!file || !obraId) return false;
+  if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) { toast("⚠ El contrato debe ser un PDF."); return false; }
+  if (file.size > CTR_MAX) { toast(`⚠ El PDF pesa ${respMB(file.size)}: el máximo es 15 MB.`); return false; }
+  const ruta = `obras/${obraId}/${Date.now()}_${respSlug(file.name)}`;
+  const up = await db.storage.from("contratos").upload(ruta, file, { contentType: "application/pdf", upsert: false });
+  if (up.error) { toast("⚠ No se pudo subir el contrato: " + esc(/bucket|not found/i.test(up.error.message) ? "falta ejecutar 196_contrato_obra_pdf.sql en Supabase" : up.error.message), 9000); return false; }
+  const { error } = await db.rpc("obra_contrato_registrar", { p: { obra_id: obraId, ruta, nombre: file.name, bytes: file.size } });
+  if (error) { toast("⚠ " + esc(/obra_contrato_registrar|schema cache/i.test(error.message) ? "Falta ejecutar 196_contrato_obra_pdf.sql en Supabase." : errorAmigable(error.message)), 9000); return false; }
+  return true;
+}
+async function obraContratoActual(fondo, obraId){
+  const el = fondo.querySelector("#ff-ctr-actual"); if (!el) return;
+  const { data, error } = await db.from("v_obra_contrato").select("*").eq("obra_id", obraId).maybeSingle();
+  if (error) { el.textContent = /v_obra_contrato|schema cache|does not exist/i.test(error.message) ? "Falta ejecutar 196_contrato_obra_pdf.sql en Supabase." : ""; return; }
+  el.innerHTML = data ? `<a href="#" data-ctrver="${esc(data.ruta)}">📎 ${esc(data.nombre)}</a> · subido por ${esc(data.subido_por)} el ${fecha(String(data.subido_en).slice(0, 10))}${+data.n_anteriores ? ` · ${data.n_anteriores} versión(es) anterior(es) en el historial` : ""}`
+    : "Esta obra aún no tiene el contrato adjunto.";
+}
+document.addEventListener("click", async e => {
+  const a = e.target.closest("[data-ctrver]"); if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  const w = window.open("", "_blank");
+  const { data, error } = await db.storage.from("contratos").createSignedUrl(a.dataset.ctrver, 600);
+  if (error || !data) { if (w) w.close(); return toast("⚠ No pude abrir el contrato: " + esc(error ? error.message : "")); }
+  if (w) w.location.href = data.signedUrl; else window.open(data.signedUrl, "_blank");
+}, true);
 async function respSubir(doc, file){
   if (!file) return false;
   if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) { toast("⚠ Sólo archivos PDF."); return false; }
@@ -13562,7 +13673,7 @@ $("esp-xlsx").onclick = () => {
 /* =====================================================================
    v16 · Aviso de versión: si la base es más nueva que esta página, avisa que hay una página más nueva
    ===================================================================== */
-const VERSION_PAGINA = 194;
+const VERSION_PAGINA = 196;
 async function revisarVersion(){
   try {
     const { data } = await db.from("schema_migracion").select("version").order("version", { ascending: false }).limit(1);
@@ -15609,9 +15720,13 @@ async function abrirFormulario(key){
         `<label class="odoc-op ${prAct === k ? "on ok" : ""}" style="cursor:pointer"><input type="radio" name="ff-prio" value="${k}" ${prAct === k ? "checked" : ""}> ${esc(t)}</label>`).join("")}</div>
       ${nueva ? `<label class="m-campo">PDF de la factura (opcional)<input type="file" id="ff-pdf" accept="application/pdf,.pdf"></label>` : ""}
       ${PRIOM.err ? `<small class="rojo">${esc(PRIOM.err)}</small>` : ""}</fieldset>` : "";
+  const ctrExtra = G.mod === "obras" ? `<fieldset class="f-secc"><legend>Contrato del cliente (PDF)</legend>
+      <div id="ff-ctr-actual" class="nota-g" style="margin:0 0 6px">${nueva ? "Puedes adjuntar el contrato firmado ahora o después." : "Cargando…"}</div>
+      ${ed ? `<label class="m-campo">${nueva ? "Adjuntar contrato (PDF, opcional)" : "Adjuntar o reemplazar contrato (PDF)"}<input type="file" id="ff-ctr" accept="application/pdf,.pdf"></label>` : ""}</fieldset>` : "";
   const html = `<h3>${titulo}</h3>${!ed ? '<p class="nota-g">Sólo lectura.</p>' : ""}
     ${facExtra}
     ${secc.map(([t, cs]) => `<fieldset class="f-secc"><legend>${esc(t)}</legend><div class="m-grid">${cs.map(c => formCampo(c, base[c.k], !ed)).join("")}</div></fieldset>`).join("")}
+    ${ctrExtra}
     <div class="error" id="ff-error"></div>`;
   const botones = [{ t: ed ? "Cancelar" : "Cerrar", sec: 1 }];
   if (ed && !nueva && cfg.eliminar) botones.push({ t: "Eliminar", sec: 1, fn: async () => {
@@ -15626,7 +15741,9 @@ async function abrirFormulario(key){
       const norm = (c, v) => { v = v ?? ""; if (c.tipo === "monto" || c.tipo === "pct") { const n = numTxt(String(v).replace("%", "")); return n === null ? String(v).trim() : String(n); }
         if (c.tipo === "fecha" || c.tipo === "fecha_na") return formValor(c, v); return String(v).trim(); };
       const cambio = cols.some(c => !c.ro && norm(c, datos[c.k]) !== norm(c, c.tipo === "monto" ? base[c.k] : formValor(c, base[c.k])));
-      if (!cambio) { if (G.mod === "obras" && await obraAvanceTrasGuardar(fondo, base, datos)) return true;
+      if (!cambio) { const ctrF = G.mod === "obras" ? fondo.querySelector("#ff-ctr")?.files?.[0] : null;      // v196 · sólo se adjunta el contrato
+        if (ctrF) { if (!(await obraContratoSubir(base.id, ctrF))) return false; toast("✓ Contrato adjuntado a " + esc(base.codigo_atr || "la obra") + "."); return true; }
+        if (G.mod === "obras" && await obraAvanceTrasGuardar(fondo, base, datos)) return true;
         if (G.mod === "facturas" && await facRechReiniciar(base.codigo)) return true; toast("Sin cambios."); return true; }
     }
     const faltan = cols.filter(c => c.req && !c.ro && !String(datos[c.k] || "").trim()).map(c => c.t);
@@ -15648,6 +15765,10 @@ async function abrirFormulario(key){
     cols.filter(c => !c.ro).forEach(c => { p[c.k] = datos[c.k] ?? ""; });
     const { data, error } = await db.rpc(cfg.guardar, { p });
     if (error) return err(errorAmigable(error.message));
+    if (G.mod === "obras" && data && data.id) {                // v196 · contrato del cliente (PDF)
+      const ctrF = fondo.querySelector("#ff-ctr")?.files?.[0];
+      if (ctrF && !(await obraContratoSubir(data.id, ctrF))) toast("⚠ La obra se guardó, pero el contrato no se pudo subir: ábrela de nuevo y adjúntalo.", 9000);
+      else if (ctrF) data.avisos = [...(data.avisos || []), "Contrato adjuntado."]; }
     if (G.mod === "obras") await obraAvanceTrasGuardar(fondo, { ...base, id: data.id, codigo_atr: data.codigo || base.codigo_atr }, datos);
     if (G.mod === "facturas" && data && data.id) {          // v153 · urgencia y PDF al crear / editar la factura
       const pr = (fondo.querySelector('input[name="ff-prio"]:checked') || {}).value;
@@ -15682,6 +15803,7 @@ async function abrirFormulario(key){
     fondo.querySelector(".modal").classList.add("f-modal");
     fondo.addEventListener("input", () => formDerivar(fondo, base));
     if (G.mod === "obras" && ed) obraFormInit(fondo, nueva, base);
+    if (G.mod === "obras" && !nueva) obraContratoActual(fondo, base.id);
     if (G.mod === "facturas" && nueva) { const le = fondo.querySelector("#ff-lleva_espejo"); if (le && !le.value) le.value = "si"; }      // v159
     if (G.mod === "obras" && ed && nueva) { const fr = fondo.querySelector("#ff-franquicia"), cn = fondo.querySelector("#ff-con_nostradomus");      // v159 · según la franquicia
       if (fr && cn) { const pon = async () => { const c = (fr.value || "").trim().split(/\s/)[0]; if (!c) return; const r = await db.rpc("fr_opera_nostradomus", { p_fr: c }); if (!r.error) cn.value = r.data ? "si" : "no"; };
