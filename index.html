@@ -420,6 +420,7 @@
   .nota-g{font-size:12px;color:var(--gris);margin:10px 0 0}
   .kpis.ger .v small{font-size:13px;font-weight:600;opacity:.8}
   .kpi.alerta{border-color:#e6a19b;background:#fffafa}.kpi.alerta .s{color:#a1281f}
+  .kpi.ok{border-color:#e6c76a;background:#fffdf3}.porc-sug{background:#fff8e1;border:1px dashed #e0b13a;border-radius:6px;padding:4px 6px;max-width:260px}
   .ger-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
   .tarjeta-g{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:14px 16px;margin-bottom:16px;min-width:0}
   .ger-grid .tarjeta-g{margin-bottom:0}
@@ -13673,7 +13674,7 @@ $("esp-xlsx").onclick = () => {
 /* =====================================================================
    v16 · Aviso de versión: si la base es más nueva que esta página, avisa que hay una página más nueva
    ===================================================================== */
-const VERSION_PAGINA = 196;
+const VERSION_PAGINA = 198;
 async function revisarVersion(){
   try {
     const { data } = await db.from("schema_migracion").select("version").order("version", { ascending: false }).limit(1);
@@ -15782,6 +15783,7 @@ async function abrirFormulario(key){
     await refrescarUnido(cfg, fila);
     if (cfg.recargaListas) await cargarListas();
     CP.cargado = false; dibujarGrilla();
+    if (G.mod === "obras" && typeof GNT !== "undefined") GNT.d = null;   // v197 · Información Getnet vuelve a leer (ventas asociadas a la obra nueva)
     if (G.mod === "facturas" && !nueva && await facRechReiniciar(data.codigo || base.codigo)) return true;
     if (G.mod === "franquicias" && datos.medios_pago != null && datos.medios_pago !== "") {
       const cod = data.codigo || datos.codigo_atr || base.codigo_atr, r2 = await db.rpc("franquicia_medios_pago", { p: { franquicia: cod, valor: datos.medios_pago } });
@@ -18732,12 +18734,16 @@ async function cargarPorc(mod){
   $("porc-tabs").innerHTML = ""; $("porc-cuerpo").innerHTML = `<p class="nota-g">Cargando…</p>`;
   const vista = PORC.mod === "OBRA" ? "v_ing_pagos_obra" : "v_ing_pagos_franquicia";
   const cols = "id,id_pago,franquicia,fecha_pago,item,monto,medio,fecha_conciliacion,banco,referencia_banco,observaciones" + (PORC.mod === "OBRA" ? ",obra,cliente" : ",franquiciado");
-  const [r, c, cc] = await Promise.all([
+  const [r, c, cc, sg] = await Promise.all([
     porcCargarPendientes(PORC.mod),
     todo(() => db.from(vista).select(cols).not("fecha_conciliacion", "is", null).order("id")),
-    db.rpc("conc_cont_pendientes", { p_origen: PORC.mod })]);
+    db.rpc("conc_cont_pendientes", { p_origen: PORC.mod }),
+    db.rpc("conc_cartola_sug", { p_origen: PORC.mod })]);
   if (PORC.mod !== (mod === "FRANQUICIA" ? "FRANQUICIA" : "OBRA")) return;          // se cambió de área mientras cargaba
   PORC.ccOk = !cc.error; PORC.cc = cc.error ? [] : (cc.data || []);
+  // v198: «Calza con MAT-… · ¿confirmas?» — sugerencias desde los movimientos de la cartola que sube el Panel (si falta el 198, no se muestran)
+  PORC.sug = sg.error ? [] : (sg.data || []); PORC.sugPor = new Map();
+  PORC.sug.forEach((s, i) => { s.i = i; (s.pago_ids || []).forEach(id => { if (!PORC.sugPor.has(id)) PORC.sugPor.set(id, s); }); });
   if (r.error || c.error) {
     const det = [[r, "Por conciliar (conc_por_conciliar)"], [c, `Conciliados (${vista})`], [cc, "Fecha de Contabilidad (conc_cont_pendientes)"]]
       .filter(([x]) => x.error).map(([x, t]) => `<li><b>${t}</b>: ${esc(x.error.message)}</li>`).join("");
@@ -19008,9 +19014,10 @@ function dibujarPend(){
   const ed = puedeEditar() && !enExcel(), L = porcVisibles(), ob = PORC.mod === "OBRA";
   const etapas = [...new Set(PORC.filas.map(x => x.etapa))].sort(), frs = [...new Set(PORC.filas.map(x => x.franquicia))].sort();
   const enCart = L.filter(x => x.fecha_en_cartola).length;
+  const sugL = porcSugVisibles(L);
   let h = `<div class="kpis" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">
       <div class="kpi ${PORC.filas.length ? "alerta" : ""}"><div class="t">Por conciliar</div><div class="v">${PORC.filas.length}</div><div class="s">Ingresos ${$$(sumar(PORC.filas.filter(x => +x.monto > 0), x => x.monto))} · egresos ${$$(sumar(PORC.filas.filter(x => +x.monto < 0), x => x.monto))}</div></div>
-      <div class="kpi"><div class="t">Ya aparecen en la cartola</div><div class="v">${PORC.filas.filter(x => x.fecha_en_cartola).length}</div><div class="s">Según la cartola cargada en Cuadratura: usa “Poner la de la cartola”</div></div>
+      <div class="kpi ${(PORC.sug || []).length ? "ok" : ""}"><div class="t">Ya aparecen en la cartola</div><div class="v">${PORC.filas.filter(x => PORC.sugPor && PORC.sugPor.has(x.id)).length}</div><div class="s">Calzan con un movimiento de la cartola (Panel › Cartolas): confírmalos con ✓</div></div>
       <div class="kpi"><div class="t">Más antiguo</div><div class="v">${PORC.filas.length ? Math.max(...PORC.filas.map(x => +x.dias || 0)) + " días" : "—"}</div><div class="s">desde la fecha de pago</div></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
       <input id="porc-q" placeholder="Buscar Id, ${ob ? "obra, cliente" : "franquicia"}, ítem, SP-…" value="${esc(PORC.q)}" style="flex:1;min-width:220px;max-width:360px">
@@ -19028,6 +19035,7 @@ function dibujarPend(){
       <label>Banco <select id="porc-banco"><option value="">(el del pago)</option>${(opcionesBanco() || "<option>SANTANDER</option><option>SECURITY</option>")}</select></label>
       <button class="btn" id="porc-conciliar" ${PORC.sel.size ? "" : "disabled"}>Poner esta fecha</button>
       ${enCart ? `<button class="btn sec" id="porc-cartola">Poner la de la cartola (${enCart})</button>` : ""}
+      ${sugL.length ? `<button class="btn sec" id="porc-sug-todas" title="Confirma cada pago con el movimiento de la cartola con que calza">✓ Confirmar las que calzan (${sugL.length})</button>` : ""}
       <a href="#" class="link-chico" id="porc-na">Marcar N/A (no bancario)</a></div>`;
   if (!L.length) { $("porc-cuerpo").innerHTML = h + `<p class="nota-g">✓ No hay pagos por conciliar${PORC.filas.length ? " con ese filtro" : ""}.</p>`; return; }
   const todos = L.every(x => PORC.sel.has(x.id));
@@ -19040,11 +19048,34 @@ function dibujarPend(){
       <td>${fecha(x.fecha_pago) || "—"}<br><small>${x.dias != null ? x.dias + " días" : ""}</small></td>
       <td><small>${esc(x.medio || "")}${x.banco ? " · " + esc(x.banco) : ""}${x.referencia_banco ? "<br>" + esc(x.referencia_banco) : ""}</small></td>
       <td><small>${esc(x.etapa)}${x.solicitud ? " · " + esc(x.solicitud) : ""}</small></td>
-      <td>${x.fecha_en_cartola ? `<small><b>${fecha(x.fecha_en_cartola)}</b> ${esc(x.banco_en_cartola || "")}<br>${esc(String(x.cartola_descripcion || "").slice(0, 40))}</small>` : '<small class="nota-g">—</small>'}</td>
+      <td>${porcSugCelda(x, ed)}</td>
       ${ed ? `<td style="white-space:nowrap"><input type="date" class="porc-f" data-id="${x.id}" value="${x.fecha_en_cartola || ""}" style="width:135px">
         <button class="btn-acc" data-porcok="${x.id}">Guardar</button></td>` : ""}</tr>`).join("")}</tbody></table></div>
     <p class="nota-g">Al guardar la fecha, el pago queda conciliado en ${ob ? "Pagos obras (y cuenta en el saldo de la obra)" : "Pagos franquiciados"} y pasa a <b>Conciliado</b>; si es una tarjeta, su comisión Getnet unida se concilia con la misma fecha.</p>`;
   $("porc-cuerpo").innerHTML = h;
+}
+/* v198 · conciliar = que esté en la cartola: el pago calza con un movimiento que subió el Panel (Id MAT-… / fila de la cuadratura) */
+function porcSugVisibles(L){
+  if (!PORC.sugPor) return [];
+  const ids = new Set(L.map(x => x.id)), vistas = new Set();
+  return (PORC.sug || []).filter(s => (s.pago_ids || []).some(id => ids.has(id)) && !vistas.has(s.i) && vistas.add(s.i));
+}
+function porcSugCelda(x, ed){
+  const s = PORC.sugPor && PORC.sugPor.get(x.id);
+  if (!s) return x.fecha_en_cartola ? `<small><b>${fecha(x.fecha_en_cartola)}</b> ${esc(x.banco_en_cartola || "")}<br>${esc(String(x.cartola_descripcion || "").slice(0, 40))}</small>` : '<small class="nota-g">—</small>';
+  const m = (s.movs || [])[0] || {}, banco = String(m.banco || "").charAt(0) + String(m.banco || "").slice(1).toLowerCase();
+  const otros = (s.pagos || []).filter(c => c !== x.id_pago);
+  return `<div class="porc-sug" title="${esc((m.descripcion || "") + " · regla: " + (s.regla || "") + " · " + (m.codigo || ""))}"><small>🟡 Calza con <b>${esc(m.ref || m.codigo || "movimiento")}</b>${(s.movs || []).length > 1 ? ` (+${s.movs.length - 1})` : ""} · ${esc(banco)} ${fecha(m.fecha)} · ${$$(m.monto)}${otros.length ? `<br>junto con ${esc(otros.join(", "))}` : ""}<br>${esc(String(m.descripcion || "").slice(0, 40))} — ¿confirmas?</small>
+    ${ed ? `<br><button class="btn-acc" data-porcsug="${s.i}">✓ Confirmar</button>` : ""}</div>`;
+}
+async function porcSugConfirmar(L){
+  let ok = 0, err = [];
+  for (const s of L) {
+    const { error } = await db.rpc("confirmar_conciliacion", { p: { movimiento_ids: s.movimiento_ids, pago_ids: s.pago_ids, metodo: "Sugerencia", regla: s.regla } });
+    if (error) err.push(`${(s.pagos || []).join(", ")}: ${errorAmigable(error.message)}`); else ok++;
+  }
+  toast(ok ? `✓ ${ok} conciliación(es) confirmada(s) con la cartola.` + (err.length ? ` ⚠ ${err.length} con error: ${esc(err[0])}` : "") : "⚠ " + esc(err[0] || "No se confirmó nada."), err.length ? 10000 : 5000);
+  if (ok) { invalidarPagos(); await cargarPorc(PORC.mod); }
 }
 async function porcGuardar(items){
   if (!items.length) return;
@@ -19118,6 +19149,11 @@ $("vista-porc").addEventListener("click", async e => {
   if (t.id === "porc-conciliar") { const f = $("porc-fecha").value; if (!f) return toast("Escribe la fecha de la cartola.");
     if (!confirm(`¿Conciliar ${PORC.sel.size} pago(s) con fecha ${fecha(f)}?`)) return;
     return porcGuardar([...PORC.sel].map(id => ({ id, fecha_conciliacion: f, banco: $("porc-banco").value || null }))); }
+  if (t.dataset.porcsug !== undefined) { const s = (PORC.sug || [])[+t.dataset.porcsug]; if (!s) return;
+    t.disabled = true; await porcSugConfirmar([s]); t.disabled = false; return; }
+  if (t.id === "porc-sug-todas") { const L = porcSugVisibles(porcVisibles()); if (!L.length) return;
+    if (!confirm(`¿Confirmar ${L.length} conciliación(es) con el movimiento de la cartola con que calzan?\n\nCada pago queda con la fecha y el banco de la cartola (se puede deshacer en Movimientos de la cartola).`)) return;
+    t.disabled = true; await porcSugConfirmar(L); t.disabled = false; return; }
   if (t.id === "porc-cartola") { const L = porcVisibles().filter(x => x.fecha_en_cartola);
     if (!confirm(`¿Poner a ${L.length} pago(s) la fecha con que aparecen en la cartola?`)) return;
     return porcGuardar(L.map(x => ({ id: x.id, fecha_conciliacion: x.fecha_en_cartola, banco: x.banco_en_cartola || null }))); }
