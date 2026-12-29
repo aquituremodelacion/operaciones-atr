@@ -219,7 +219,7 @@
   </section>
   <section id="pant-portal" class="oculto"><div id="portal"></div></section>
 </main>
-<footer>Inversiones Atrium Chile SpA · RUT 77.057.269-K · ¿Dudas? <a href="mailto:operaciones@aquituremodelacion.cl" style="color:var(--naranjo)">operaciones@aquituremodelacion.cl</a></footer>
+<footer>Inversiones Atrium Chile SpA · RUT 77.057.269-K · ¿Dudas? <a href="mailto:soporte@aquituremodelacion.cl" style="color:var(--naranjo)">soporte@aquituremodelacion.cl</a></footer>
 
 <script>
 
@@ -723,7 +723,7 @@ async function enviarCodigo(){
   try {
     const h = await sb.rpc("portal_correo_habilitado", { p_email: e });
     if (h.error) throw h.error;
-    if (!h.data) { err.innerHTML = "Este correo aún no tiene acceso al portal.<br>Pídelo a operaciones@aquituremodelacion.cl."; return; }
+    if (!h.data) { err.innerHTML = "Este correo aún no tiene acceso al portal.<br>Pídelo a soporte@aquituremodelacion.cl."; return; }
     const r = await sb.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });   // v201b: si el correo trae enlace, vuelve a este portal y entra solo
     if (r.error) throw r.error;
     CORREO = e; $("correo-env").textContent = e; $("codigo").value = ""; pasoCodigo(true); esperar(60);
