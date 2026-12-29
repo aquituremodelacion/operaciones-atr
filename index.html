@@ -11662,16 +11662,26 @@ const ODOC_EUD = { "Escritura pública de constitución de la sociedad y sus mod
   "Escritura de poderes de representación, con certificado de vigencia": "Certificado de Vigencia" };
 ONB_DOCS.JURIDICA.splice(ONB_DOCS.JURIDICA.indexOf(ODOC_MUT), 0, ODOC_F30);
 ONB_DOCS.NATURAL = ONB_DOCS.JURIDICA;
+// (v201) empresa nueva: no se piden balances ni declaraciones de la sociedad (el respaldo financiero es el de los representantes legales)
+const ODOC_NUEVA = ["Balances de los últimos dos períodos", "Declaraciones y pagos de impuestos ante el SII"];
 const ODOC = { lista: null, et: new Map(), chip: "onb", sel: {}, cond: new Map(), condSel: {}, abierto: "" };
 const odocActiva = r => !!r.fecha_activacion || ["Activada", "Operando"].includes(ODOC.et.get(r.codigo_atr));
 const odocCond = r => ({ ...(ODOC.cond.get(r.codigo_atr) || {}), ...(ODOC.condSel[r.codigo_atr] || {}) });
 const odocDocs = r => { const c = odocCond(r);
   return ONB_DOCS[r.tipo_persona === "JURIDICA" ? "JURIDICA" : "NATURAL"].filter(d =>
-    !(d === ODOC_PUB && c.empresa_en_un_dia === true) && !(d === ODOC_F30 && c.tiene_trabajadores !== true) && !(d === ODOC_MUT && c.tiene_trabajadores === false)); };
+    !(d === ODOC_PUB && c.empresa_en_un_dia === true) && !(d === ODOC_F30 && c.tiene_trabajadores !== true) && !(d === ODOC_MUT && c.tiene_trabajadores === false)
+    && !(c.empresa_nueva === true && ODOC_NUEVA.includes(d))); };
 const odocNombre = (d, r) => (odocCond(r).empresa_en_un_dia === true && ODOC_EUD[d]) || d;
 const odocPend = r => odocActiva(r) ? 0 : odocDocs(r).filter(d => !["Recibido", "No aplica"].includes((r.docs || {})[d])).length;
+/* v201 · archivos que el franquiciado sube en el Portal (bucket «onboarding») */
+async function odocArchCargar(){ try { const r = await db.rpc("onb_archivos"); ODOC.arch = new Map(); (r.error ? [] : r.data || []).forEach(a => { const k = a.franquicia + "|" + a.doc; (ODOC.arch.get(k) || ODOC.arch.set(k, []).get(k)).push(a); }); } catch (_) { ODOC.arch = new Map(); } }
+const odocArchHTML = (fr, d) => { const L = (ODOC.arch && ODOC.arch.get(fr + "|" + d)) || []; if (!L.length) return "";
+  return `<br>${L.map(a => `<a href="#" class="link-chico" data-odarch="${esc(a.ruta)}" title="Subido en el Portal por ${esc(a.subido_por || "")}">📎 ${esc(a.nombre)}</a> <small class="nota-g">${fecha(String(a.subido_en).slice(0, 10))}</small>`).join("<br>")}`; };
+document.addEventListener("click", async e => { const a = e.target.closest("[data-odarch]"); if (!a) return; e.preventDefault();
+  const { data, error } = await db.storage.from("onboarding").createSignedUrl(a.dataset.odarch, 300);
+  if (error) return toast("⚠ " + esc(error.message), 8000); window.open(data.signedUrl, "_blank"); });
 async function odocCargarCond(){
-  const c = await todo(() => db.from("v_onb_condicion").select("codigo_atr,empresa_en_un_dia,tiene_trabajadores"));
+  const c = await todo(() => db.from("v_onb_condicion").select("*"));
   ODOC.condErr = c.error ? (/does not exist|schema cache|Could not find/i.test(c.error.message) ? "Para indicar Empresa en un Día / trabajadores falta ejecutar 151_onb_condiciones_documentos.sql en Supabase." : c.error.message) : "";
   ODOC.cond = new Map((c.data || []).map(x => [x.codigo_atr, x]));
 }
@@ -11693,7 +11703,7 @@ async function onbCanonPlan(L){
 }
 async function cargarOnbDoc(forzar){
   $("onbdoc-cuerpo").innerHTML = `<p class="nota-g">Cargando…</p>`;
-  const [d, e] = await Promise.all([todo(() => db.from("v_onb_documentos").select("*").order("codigo_atr")), todo(() => db.from("v_onb_estado").select("codigo_atr,etapa")), onbRrllCargar()]);
+  const [d, e] = await Promise.all([todo(() => db.from("v_onb_documentos").select("*").order("codigo_atr")), todo(() => db.from("v_onb_estado").select("codigo_atr,etapa")), onbRrllCargar(), odocArchCargar()]);
   if (d.error) { $("onbdoc-cuerpo").innerHTML = `<div class="cf-aviso rojo">${/does not exist|schema cache/i.test(d.error.message) ? "Falta ejecutar 104_onb_vb_legal_documentos.sql en Supabase." : esc(d.error.message)}</div>`; return; }
   await odocCargarCond(); ODOC.condSel = {};
   ODOC.et = new Map((e.data || []).map(x => [x.codigo_atr, x.etapa])); ODOC.lista = (d.data || []).filter(r => ODOC.et.get(r.codigo_atr) !== "Renunciada" && !esReservaATR(r)); ODOC.sel = {};
@@ -11713,10 +11723,10 @@ function dibujarOnbDoc(){
       ${[[true, "Sí"], [false, "No"]].map(([v, et]) => `<label class="odoc-op ${c[k] === v ? "on ok" : ""}"><input type="radio" name="oc-${esc(r.codigo_atr)}-${k}" data-ocf="${esc(r.codigo_atr)}" data-ock="${k}" value="${v}" ${c[k] === v ? "checked" : ""} ${ed && !ODOC.condErr ? "" : "disabled"}> ${et}</label>`).join("")}</span>`;
     return `<details class="sf-det odoc" ${L.length === 1 || ODOC.abierto === r.codigo_atr ? "open" : ""}><summary><b>${esc(r.codigo_atr)}</b> ${esc(r.franquiciado || "")}${ONB_RRLL[r.codigo_atr] ? ` <small class="onb-rrll">· 👤 ${esc(ONB_RRLL[r.codigo_atr])}</small>` : ""} <small>· ${esc(ODOC.et.get(r.codigo_atr) || "")}</small>
         <span class="${act || !pend ? "onb-al-dia" : "onb-falta"}" style="margin-left:8px">${act ? "Activa · se considera completa" : pend ? `${pend} de ${D.length} pendientes` : "✓ Documentación completa"}</span></summary>
-      <div class="sf-body"><div style="margin:0 0 8px;font-size:13px">${cnd("empresa_en_un_dia", "¿Empresa en un Día?")}${cnd("tiene_trabajadores", "¿Tiene trabajadores?")}
+      <div class="sf-body"><div style="margin:0 0 8px;font-size:13px">${cnd("empresa_en_un_dia", "¿Empresa en un Día?")}${cnd("tiene_trabajadores", "¿Tiene trabajadores?")}${cnd("empresa_nueva", "¿Empresa nueva?")}
         ${ODOC.condErr ? `<small class="rojo">${esc(ODOC.condErr)}</small>` : c.tiene_trabajadores == null ? `<small class="nota-g">Sin responder “trabajadores”: el F30-1 no se cuenta como pendiente.</small>` : ""}</div>
         <table class="cp"><thead><tr><th>Documento</th><th>Estado</th></tr></thead><tbody>
-        ${D.map(d => `<tr><td>${esc(odocNombre(d, r))}</td><td style="white-space:nowrap">${["Recibido", "Falta", "No aplica"].map(v => `<label class="odoc-op ${est(d) === v ? "on " + (v === "Falta" ? "f" : "ok") : ""}"><input type="radio" name="od-${esc(r.codigo_atr)}-${D.indexOf(d)}" data-odf="${esc(r.codigo_atr)}" data-odd="${esc(d)}" value="${v}" ${est(d) === v ? "checked" : ""} ${ed ? "" : "disabled"}> ${v}</label>`).join("")}</td></tr>`).join("")}
+        ${D.map(d => `<tr><td>${esc(odocNombre(d, r))}${odocArchHTML(r.codigo_atr, d)}</td><td style="white-space:nowrap">${["Recibido", "Falta", "No aplica"].map(v => `<label class="odoc-op ${est(d) === v ? "on " + (v === "Falta" ? "f" : "ok") : ""}"><input type="radio" name="od-${esc(r.codigo_atr)}-${D.indexOf(d)}" data-odf="${esc(r.codigo_atr)}" data-odd="${esc(d)}" value="${v}" ${est(d) === v ? "checked" : ""} ${ed ? "" : "disabled"}> ${v}</label>`).join("")}</td></tr>`).join("")}
       </tbody></table>
       ${ed ? `<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn sec" data-odtodo="${esc(r.codigo_atr)}">Marcar todo recibido</button><button class="btn" data-odguardar="${esc(r.codigo_atr)}">Guardar</button></div>` : ""}
       ${r.actualizado_en ? `<p class="nota-g" style="margin:4px 0 0">Última actualización ${fecha(String(r.actualizado_en).slice(0, 10))}</p>` : ""}</div></details>`;
@@ -11737,7 +11747,7 @@ $("vista-onbdoc").addEventListener("click", async e => {
     const items = D.map(d => ({ doc: d, estado: (ODOC.sel[f] || {})[d] || (r.docs || {})[d] || "Falta" }));
     t.disabled = true; ODOC.abierto = f;
     if (ODOC.condSel[f]) { const c = odocCond(r);
-      const rc = await db.rpc("onb_condicion_guardar", { p: { f, empresa_en_un_dia: c.empresa_en_un_dia ?? null, tiene_trabajadores: c.tiene_trabajadores ?? null } });
+      const rc = await db.rpc("onb_condicion_guardar", { p: { f, empresa_en_un_dia: c.empresa_en_un_dia ?? null, tiene_trabajadores: c.tiene_trabajadores ?? null, empresa_nueva: c.empresa_nueva ?? null } });
       if (rc.error) { t.disabled = false; return toast("⚠ " + esc(/does not exist|schema cache/i.test(rc.error.message) ? "Falta ejecutar 151_onb_condiciones_documentos.sql en Supabase." : errorAmigable(rc.error.message)), 9000); }
       ODOC.cond.set(f, { codigo_atr: f, ...c }); delete ODOC.condSel[f]; }
     const { error } = await db.rpc("onb_docs_guardar", { p: { f, items } }); t.disabled = false;
