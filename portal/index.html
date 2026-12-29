@@ -724,7 +724,7 @@ async function enviarCodigo(){
     const h = await sb.rpc("portal_correo_habilitado", { p_email: e });
     if (h.error) throw h.error;
     if (!h.data) { err.innerHTML = "Este correo aún no tiene acceso al portal.<br>Pídelo a operaciones@aquituremodelacion.cl."; return; }
-    const r = await sb.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true } });
+    const r = await sb.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });   // v201b: si el correo trae enlace, vuelve a este portal y entra solo
     if (r.error) throw r.error;
     CORREO = e; $("correo-env").textContent = e; $("codigo").value = ""; pasoCodigo(true); esperar(60);
   } catch (ex) {
@@ -765,7 +765,8 @@ $("reenviar").onclick = async () => { $("correo").value = CORREO; pasoCodigo(fal
 $("salir").onclick = salir;
 
 (async () => {
-  const { data } = await sb.auth.getSession();
+  const { data } = await sb.auth.getSession();                       // también toma la sesión del enlace del correo (#access_token=…)
+  if (location.hash && /access_token|error_description/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
   if (data && data.session) entrar(data.session); else { pantalla("pant-ingreso"); $("correo").focus(); }
 })();
 </script>
