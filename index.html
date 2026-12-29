@@ -2997,7 +2997,7 @@ async function entrarApp(){
       return; }
     if (puedeArea("contabilidad")) { contContadores(); setInterval(() => contContadores(), 180000); }
     if (SESION.areas && SESION.areas.includes("contabilidad")) setTimeout(contAlertaAtrasadas, 1500);
-    setTimeout(() => espSinEspejoAviso(false), 3000); sugfContador(); solContadorVb(); arrfmContador(); cprechContador(); respContador(); cobzContador(); fpdfCargar(); transContador(); twContador(); transAvisos(); cfxContador();
+    setTimeout(() => espSinEspejoAviso(false), 3000); setTimeout(falAviso, 5000); sugfContador(); solContadorVb(); arrfmContador(); cprechContador(); respContador(); cobzContador(); fpdfCargar(); transContador(); twContador(); transAvisos(); cfxContador();
   }
   if (SESION.ok) revisarVersion();
   if (location.hash === "#panel" && SESION.ok) { try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {} irA("panel"); }
@@ -13694,7 +13694,7 @@ $("esp-xlsx").onclick = () => {
 /* =====================================================================
    v16 · Aviso de versión: si la base es más nueva que esta página, avisa que hay una página más nueva
    ===================================================================== */
-const VERSION_PAGINA = 200;
+const VERSION_PAGINA = 201;
 async function revisarVersion(){
   try {
     const { data } = await db.from("schema_migracion").select("version").order("version", { ascending: false }).limit(1);
@@ -17662,6 +17662,82 @@ document.addEventListener("click", async e => {
       if (error) { toast("⚠ " + esc(errorAmigable(error.message)), 9000); return false; } return true; } }]);
   if (ok) { toast("✓ Cambios guardados."); FCG.mias = null; $("fcg-panel")?.remove(); fcgPanel(); }
 });
+/* v201 · AVISOS DE FACTURAS POR SOLICITAR (a franquiciados): Plataforma, cartelería, arriendos, Aquí Club… (Control de facturación)
+   y Mínimos trimestrales. Aparecen solos al entrar (una vez al día, o «recordar mañana») y arriba de Solicitudes de factura.
+   · Facturación mensual: gestiones «Por solicitar / en preparación» atrasadas, de hoy o próximas (aviso = días de anticipación del tipo; PT el día 20).
+   · Mínimo trimestral: «Pendiente de revisión» o «Mínimo pendiente de facturar»; aviso desde el día 20 del último mes del trimestre,
+     atrasado cuando el trimestre ya terminó (la factura se paga dentro de los 5 días siguientes). */
+const FAL = { L: null, t: 0 };
+const falKey = () => "fal_visto_" + String(SESION.email || "").toLowerCase();
+async function falCargar(forzar){
+  if (FAL.L && !forzar && Date.now() - FAL.t < 120000) return FAL.L;
+  const hoy = hoyISO(), L = [];
+  const [g, m] = await Promise.all([
+    todo(() => db.from("v_cf_gestiones").select("clave,tipo,tipo_nombre,franquicia,franquiciado,mes,periodicidad,obra,monto,etapa,accion,fecha_accion,urgencia,dias_atraso,grupo")
+      .in("urgencia", ["Atrasada", "Hoy", "Próxima"])),
+    todo(() => db.from("v_min_trimestral_ui").select("*").in("estado_facturacion", ["Pendiente de revisión", "Mínimo pendiente de facturar"]))]);
+  (g.error ? [] : g.data || []).filter(r => ["Por solicitar", "Solicitud en preparación"].includes(r.etapa) || (r.etapa === "Falta registro" && ["PT", "AQC"].includes(r.tipo)))
+    .forEach(r => L.push({ k: "cf", tipo: r.tipo_nombre, fr: r.franquicia, frn: r.franquiciado, per: r.periodicidad === "Semanal" ? (r.obra || r.mes) : cfMes(r.mes), monto: r.monto,
+      que: r.accion || r.etapa, urg: r.urgencia, fecha: r.fecha_accion, atraso: r.dias_atraso, pt: r.tipo === "PT" }));
+  (m.error ? [] : m.data || []).forEach(r => {
+    const fin = String(r.fin_trimestre || "").slice(0, 10); if (!fin) return;
+    const aviso = fin.slice(0, 8) + "20", lim = isoMasDias(fin, 5);
+    const urg = hoy > fin ? "Atrasada" : hoy >= aviso ? (hoy >= isoMasDias(fin, -5) ? "Hoy" : "Próxima") : null; if (!urg) return;
+    L.push({ k: "mt", tipo: "Mínimo trimestral", fr: r.franquicia, frn: r.franquiciado, per: r.trimestre_txt, monto: r.minimo_neto,
+      que: r.estado_facturacion === "Pendiente de revisión" ? "Revisar y decidir si se cobra" + (r.motivo_revision ? ": " + r.motivo_revision : "") : "Solicitar la factura del mínimo",
+      urg, fecha: fin, atraso: hoy > fin ? Math.round((new Date(hoy) - new Date(fin)) / 864e5) : null, lim, tri: r.trimestre });
+  });
+  const o = { Atrasada: 0, Hoy: 1, "Próxima": 2 };
+  FAL.L = L.sort((a, b) => o[a.urg] - o[b.urg] || String(a.fecha || "").localeCompare(String(b.fecha || "")) || String(a.fr).localeCompare(String(b.fr)));
+  FAL.t = Date.now(); FAL.err = g.error || m.error ? [g.error && "Control de facturación", m.error && "Mínimos trimestrales"].filter(Boolean).join(" y ") : "";
+  return FAL.L;
+}
+function isoMasDias(iso, n){ const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function falTabla(L, max){
+  const V = max ? L.slice(0, max) : L;
+  return `<div class="tabla-wrap"><table class="cp"><thead><tr><th></th><th>Franquiciado</th><th>Qué</th><th>Período</th><th class="n">Monto neto</th><th>Qué falta</th><th>Fecha</th><th></th></tr></thead><tbody>
+    ${V.map((x, i) => `<tr class="${x.urg === "Atrasada" ? "cf-atr" : ""}"><td><span class="cf-urg ${x.urg === "Próxima" ? "Programada" : x.urg}">${x.urg === "Atrasada" ? `atrasada${x.atraso ? " " + x.atraso + " d" : ""}` : x.urg === "Hoy" ? "ahora" : "próxima"}</span></td>
+      <td><b>${esc(x.fr)}</b><br><small>${esc(x.frn || "")}</small></td><td>${esc(x.tipo)}</td><td>${esc(x.per || "")}</td>
+      <td class="n">${x.monto != null ? $$(x.monto) : "—"}</td><td><small>${esc(x.que)}</small></td>
+      <td><small>${x.k === "mt" ? `fin trimestre ${fecha(x.fecha)}<br>límite de pago ${fecha(x.lim)}` : fecha(x.fecha)}</small></td>
+      <td><button class="cf-btn" data-falir="${L.indexOf(x)}">Ir →</button></td></tr>`).join("")}</tbody></table></div>
+    ${max && L.length > max ? `<p class="nota-g">… y ${L.length - max} más.</p>` : ""}`;
+}
+function falIr(x){
+  document.querySelectorAll(".modal-fondo.fal").forEach(f => f.remove());
+  if (x.k === "mt") { irA("sol", "franq"); setTimeout(() => { const s = $("sol-tipo"); if (s) { s.value = "Mínimo trimestral"; s.onchange(); } if (x.fr) { MT.fr = x.fr; } }, 300); return; }
+  if (x.pt) return irA("sol", "franq");
+  irA("cf");
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-falir]"); if (!b || !FAL.L) return; e.preventDefault(); falIr(FAL.L[+b.dataset.falir]); });
+async function falAviso(){
+  if (!SESION.ok || !puedeArea("operaciones") || !puedeEditar()) return;
+  if (document.querySelector(".modal-fondo")) return setTimeout(falAviso, 6000);          // no encima de otro aviso
+  let hoyVisto = ""; try { hoyVisto = localStorage.getItem(falKey()) || ""; } catch (e) {}
+  if (hoyVisto === hoyISO()) return;
+  const L = await falCargar(true); if (!L.length) return;
+  const at = L.filter(x => x.urg === "Atrasada").length;
+  const fondo = document.createElement("div"); fondo.className = "modal-fondo fal";
+  fondo.innerHTML = `<div class="modal" style="max-width:none;width:min(1100px,92vw)"><h3>🔔 Facturas por solicitar · ${L.length}${at ? ` · <span style="color:#a1281f">${at} atrasada(s)</span>` : ""}</h3>
+    <p class="nota-g">Lo que ya toca pedir (o está por tocar) a franquiciados: Plataforma tecnológica el día 20, mínimos trimestrales al cierre de cada trimestre y el resto según Facturación mensual.</p>
+    ${falTabla(L, 15)}<div class="modal-acc"><button class="btn sec" data-falx="manana">Recordármelo mañana</button><button class="btn" data-falx="sol">Ir a Solicitudes de factura</button></div></div>`;
+  document.body.appendChild(fondo);
+  fondo.addEventListener("click", e => { const b = e.target.closest("[data-falx]"); if (!b && e.target !== fondo) return;
+    try { localStorage.setItem(falKey(), hoyISO()); } catch (er) {}
+    fondo.remove(); if (b && b.dataset.falx === "sol") irA("sol", "franq"); });
+}
+async function falBanner(){
+  const v = $("vista-sol"); if (!v || v.classList.contains("oculto") || (SOL.ambito || "franq") !== "franq") { $("sol-alertas")?.remove(); return; }
+  const L = await falCargar(); let b = $("sol-alertas");
+  if (!L.length) { b?.remove(); return; }
+  if (!b) { v.querySelector(".cp-head").insertAdjacentHTML("afterend", `<div id="sol-alertas" class="ct-card" style="margin:0 0 14px;padding:10px 14px;border-left:4px solid #e0b13a"></div>`); b = $("sol-alertas"); }
+  const at = L.filter(x => x.urg === "Atrasada").length;
+  b.innerHTML = `<details ${at ? "open" : ""}><summary style="cursor:pointer"><b>🔔 Facturas por solicitar: ${L.length}</b>${at ? ` · <b style="color:#a1281f">${at} atrasada(s)</b>` : ""} <small class="nota-g">(Plataforma el día 20 · mínimos al cierre del trimestre · Facturación mensual)</small></summary>
+    ${falTabla(L)}</details>`;
+}
+const _dibujarSolBase201 = dibujarSolicitudes;
+dibujarSolicitudes = function(){ _dibujarSolBase201.apply(this, arguments); falBanner(); };
+
 async function fcgAvisos(){
   if (FCG.avisoAbierto || !SESION.ok) return;
   const L = (await fcgCargarMias()).filter(x => x.estado !== "Solicitada" && !x.visto); if (!L.length) return;
