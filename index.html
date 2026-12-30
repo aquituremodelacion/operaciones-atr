@@ -17682,22 +17682,26 @@ const falKey = () => "fal_visto_" + String(SESION.email || "").toLowerCase();
 async function falCargar(forzar){
   if (FAL.L && !forzar && Date.now() - FAL.t < 120000) return FAL.L;
   const hoy = hoyISO(), L = [];
-  const [g, m] = await Promise.all([
+  const [g, m, ig] = await Promise.all([
     todo(() => db.from("v_cf_gestiones").select("clave,tipo,tipo_nombre,franquicia,franquiciado,mes,periodicidad,obra,monto,etapa,accion,fecha_accion,urgencia,dias_atraso,grupo")
       .in("urgencia", ["Atrasada", "Hoy", "Próxima"])),
-    todo(() => db.from("v_min_trimestral_ui").select("*").in("estado_facturacion", ["Pendiente de revisión", "Mínimo pendiente de facturar"]))]);
+    todo(() => db.from("v_min_trimestral_ui").select("*").in("estado_facturacion", ["Pendiente de revisión", "Mínimo pendiente de facturar"])),
+    todo(() => db.from("alerta_ignorada").select("clave,motivo,por,en").like("clave", "FAL|%"))]);
+  FAL.ign = new Map((ig.error ? [] : ig.data || []).map(x => [x.clave, x]));
   (g.error ? [] : g.data || []).filter(r => ["Por solicitar", "Solicitud en preparación"].includes(r.etapa) || (r.etapa === "Falta registro" && ["PT", "AQC"].includes(r.tipo)))
-    .forEach(r => L.push({ k: "cf", tipo: r.tipo_nombre, fr: r.franquicia, frn: r.franquiciado, per: r.periodicidad === "Semanal" ? (r.obra || r.mes) : cfMes(r.mes), monto: r.monto,
+    .forEach(r => L.push({ k: "cf", clave: "FAL|" + r.clave, tipo: r.tipo_nombre, fr: r.franquicia, frn: r.franquiciado, per: r.periodicidad === "Semanal" ? (r.obra || r.mes) : cfMes(r.mes), monto: r.monto,
       que: r.accion || r.etapa, urg: r.urgencia, fecha: r.fecha_accion, atraso: r.dias_atraso, pt: r.tipo === "PT" }));
   (m.error ? [] : m.data || []).forEach(r => {
     const fin = String(r.fin_trimestre || "").slice(0, 10); if (!fin) return;
     const aviso = fin.slice(0, 8) + "20", lim = isoMasDias(fin, 5);
     const urg = hoy > fin ? "Atrasada" : hoy >= aviso ? (hoy >= isoMasDias(fin, -5) ? "Hoy" : "Próxima") : null; if (!urg) return;
-    L.push({ k: "mt", tipo: "Mínimo trimestral", fr: r.franquicia, frn: r.franquiciado, per: r.trimestre_txt, monto: r.minimo_neto,
+    L.push({ k: "mt", clave: `FAL|MT|${r.franquicia}|${String(r.trimestre).slice(0, 10)}`, tipo: "Mínimo trimestral", fr: r.franquicia, frn: r.franquiciado, per: r.trimestre_txt, monto: r.minimo_neto,
       que: r.estado_facturacion === "Pendiente de revisión" ? "Revisar y decidir si se cobra" + (r.motivo_revision ? ": " + r.motivo_revision : "") : "Solicitar la factura del mínimo",
       urg, fecha: fin, atraso: hoy > fin ? Math.round((new Date(hoy) - new Date(fin)) / 864e5) : null, lim, tri: r.trimestre });
   });
   const o = { Atrasada: 0, Hoy: 1, "Próxima": 2 };
+  FAL.desc = L.filter(x => FAL.ign.has(x.clave)).map(x => ({ ...x, ig: FAL.ign.get(x.clave) }));      // v201d · descartadas (con motivo), se pueden volver a mostrar
+  L.splice(0, L.length, ...L.filter(x => !FAL.ign.has(x.clave)));
   FAL.L = L.sort((a, b) => o[a.urg] - o[b.urg] || String(a.fecha || "").localeCompare(String(b.fecha || "")) || String(a.fr).localeCompare(String(b.fr)));
   FAL.t = Date.now(); FAL.err = g.error || m.error ? [g.error && "Control de facturación", m.error && "Mínimos trimestrales"].filter(Boolean).join(" y ") : "";
   return FAL.L;
@@ -17710,7 +17714,7 @@ function falTabla(L, max){
       <td><b>${esc(x.fr)}</b><br><small>${esc(x.frn || "")}</small></td><td>${esc(x.tipo)}</td><td>${esc(x.per || "")}</td>
       <td class="n">${x.monto != null ? $$(x.monto) : "—"}</td><td><small>${esc(x.que)}</small></td>
       <td><small>${x.k === "mt" ? `fin trimestre ${fecha(x.fecha)}<br>límite de pago ${fecha(x.lim)}` : fecha(x.fecha)}</small></td>
-      <td><button class="cf-btn" data-falir="${L.indexOf(x)}">Ir →</button></td></tr>`).join("")}</tbody></table></div>
+      <td style="white-space:nowrap"><button class="cf-btn" data-falir="${L.indexOf(x)}">Ir →</button>${puedeEditar() ? ` <a href="#" class="link-chico" data-faldesc="${esc(x.clave)}" title="Descartar esta recomendación (con motivo)">Descartar</a>` : ""}</td></tr>`).join("")}</tbody></table></div>
     ${max && L.length > max ? `<p class="nota-g">… y ${L.length - max} más.</p>` : ""}`;
 }
 function falIr(x){
@@ -17743,8 +17747,25 @@ async function falBanner(){
   if (!b) { v.querySelector(".cp-head").insertAdjacentHTML("afterend", `<div id="sol-alertas" class="ct-card" style="margin:0 0 14px;padding:10px 14px;border-left:4px solid #e0b13a"></div>`); b = $("sol-alertas"); }
   const at = L.filter(x => x.urg === "Atrasada").length;
   b.innerHTML = `<details ${at ? "open" : ""}><summary style="cursor:pointer"><b>🔔 Facturas por solicitar: ${L.length}</b>${at ? ` · <b style="color:#a1281f">${at} atrasada(s)</b>` : ""} <small class="nota-g">(Plataforma el día 20 · mínimos al cierre del trimestre · Facturación mensual)</small></summary>
-    ${falTabla(L)}</details>`;
+    ${falTabla(L)}${falDescHTML()}</details>`;
 }
+function falDescHTML(){
+  const D = FAL.desc || []; if (!D.length) return "";
+  return `<details style="margin-top:8px"><summary class="nota-g" style="cursor:pointer">Descartadas · ${D.length}</summary><ul style="margin:6px 0 0;font-size:13px">
+    ${D.map(x => `<li><b>${esc(x.fr)}</b> · ${esc(x.tipo)} · ${esc(x.per || "")} — <i>${esc(x.ig.motivo)}</i> <small class="nota-g">(${esc(String(x.ig.por || "").split("@")[0])}, ${fecha(String(x.ig.en).slice(0, 10))})</small>
+      ${puedeEditar() ? `<a href="#" class="link-chico" data-falvolver="${esc(x.clave)}">Volver a mostrar</a>` : ""}</li>`).join("")}</ul></details>`;
+}
+document.addEventListener("click", async e => {
+  const d = e.target.closest("[data-faldesc]"), v = e.target.closest("[data-falvolver]"); if (!d && !v) return; e.preventDefault();
+  const clave = (d || v).dataset.faldesc || (d || v).dataset.falvolver;
+  let motivo = "";
+  if (d) { motivo = prompt("¿Por qué se descarta esta recomendación? (queda registrado y se puede volver a mostrar)", "No corresponde"); if (motivo === null) return; if (!motivo.trim()) return toast("Escribe el motivo."); }
+  const { error } = await db.rpc("alerta_ignorar", { p: { clave, motivo: motivo.trim() } });
+  if (error) return toast("⚠ " + esc(errorAmigable(error.message)), 8000);
+  toast(d ? "✓ Recomendación descartada." : "✓ Vuelve a aparecer.");
+  await falCargar(true); falBanner();
+  const f = document.querySelector(".modal-fondo.fal"); if (f) { const L = FAL.L; f.querySelector(".tabla-wrap").outerHTML = falTabla(L, 15); }
+});
 const _dibujarSolBase201 = dibujarSolicitudes;
 dibujarSolicitudes = function(){ _dibujarSolBase201.apply(this, arguments); falBanner(); };
 
