@@ -1432,6 +1432,47 @@
   .ptl-fac tr,.ptl-ob tr{grid-template-columns:1fr auto}.ptl-fac td,.ptl-ob td{grid-column:auto!important;grid-row:auto!important}}
 
 .ptl-cfx-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+/* v210 · menú del portal, finanzas y documentos */
+.ptl-menu{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.ptl-menu button{display:flex;align-items:center;gap:8px;border:1px solid var(--p-linea);background:#fff;border-radius:12px;padding:10px 18px;font:inherit;font-weight:600;color:var(--p-tinta);cursor:pointer}
+.ptl-menu button span{font-size:17px}.ptl-menu button:hover{border-color:var(--p-nar)}
+.ptl-menu button.on{background:var(--p-cafe);border-color:var(--p-cafe);color:#fff}
+.ptl-menu small{background:var(--p-dur);color:var(--p-cafe);border-radius:999px;padding:1px 7px;font-size:11px}
+.ptl-fin td.t-con{min-width:210px}.ptl-fin th.n{white-space:normal;vertical-align:bottom;max-width:120px}.ptl-fin td,.ptl-fin th{padding-left:8px;padding-right:8px}.ptl-fin tfoot td,.ptl-tabla tfoot td{background:#faf6f3;padding:10px 12px;border-top:1px solid var(--p-linea)}
+.fin-t{margin:18px 0 8px;font-weight:700;color:var(--p-cafe)}
+.doc-subir{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px}
+.doc-subir label.ptl-btn{display:inline-flex;align-items:center;gap:6px}
+.doc-obra{margin-bottom:10px}.doc-cab{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fcf8f5;border-bottom:1px solid #f1e6df}
+.doc-cab>div{flex:1}.doc-cab .d{font-size:12px;color:var(--p-gris)}.doc-cab label{cursor:pointer}
+.doc-obra .ptl-tabla td{padding:9px 16px}
+.ptl-carga select,.ptl-carga input{font:inherit;font-size:13px;border:1px solid var(--p-linea);border-radius:8px;padding:6px 8px;max-width:280px;background:#fff}
+.ptl-carga select.falta{border-color:var(--p-rojo);background:var(--p-rojof)}
+@media print{body.fin-print>*:not(.fin-imp){display:none!important}.fin-imp{position:static!important;background:none!important;padding:0!important}
+  .fin-imp .ptl-modal{box-shadow:none;width:100%!important}.fin-imp .no-imp{display:none!important}.fin-imp .ptl-caja{overflow:visible!important}}
+/* v201 · documentación onboarding */
+.onb-cab{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 18px}
+.onb-cab h3{margin:0;font-size:18px;color:var(--p-cafe)}
+.onb-t{flex:1;min-width:260px}
+.onb-prog{min-width:220px;text-align:right;font-size:13px;color:var(--p-gris)}
+.onb-bar{height:10px;background:#efe3db;border-radius:10px;overflow:hidden;margin-bottom:6px}.onb-bar i{display:block;height:100%;background:var(--p-nar);transition:width .3s}
+.onb-cond{padding:14px 18px}.onb-cond h4{margin:0 0 4px;color:var(--p-cafe);font-size:14px}
+.onb-preg{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-top:1px solid #f1e6df}
+.onb-preg small{display:block;color:var(--p-gris);font-size:12px;margin-top:2px}
+.onb-seg{display:inline-flex;border:1px solid var(--p-linea);border-radius:999px;overflow:hidden;flex:0 0 auto}
+.onb-seg button{border:0;background:#fff;padding:7px 16px;font:inherit;cursor:pointer;color:var(--p-tinta)}
+.onb-seg button.on{background:var(--p-cafe);color:#fff}.onb-seg button:disabled{cursor:default}
+.onb-sec{padding:0;overflow:hidden}
+.onb-sec-t{display:flex;align-items:center;gap:12px;padding:14px 18px;background:#fcf8f5;border-bottom:1px solid #f1e6df}
+.onb-sec-t .ic{font-size:20px}.onb-sec-t b{color:var(--p-cafe)}.onb-sec-t small{display:block;color:var(--p-gris);font-size:12px}
+.onb-cnt{margin-left:auto;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#f3eeea;color:var(--p-gris);white-space:nowrap}.onb-cnt.ok{background:var(--p-okf);color:var(--p-ok)}
+.onb-doc{display:flex;gap:12px;align-items:flex-start;padding:12px 18px;border-top:1px solid #f6eee9}.onb-doc:first-of-type{border-top:0}
+.onb-est{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #dcc6b8;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;margin-top:1px}
+.onb-doc.listo .onb-est{background:var(--p-ok);border-color:var(--p-ok)}
+.onb-tx{flex:1;min-width:0}.onb-nom{font-weight:600;line-height:1.35}.onb-ay{font-size:12px;color:var(--p-gris);margin-top:3px;line-height:1.4}
+.onb-arch{font-size:12.5px;margin-top:5px;word-break:break-all}.onb-arch .quitar{color:var(--p-rojo);margin-left:6px}
+.onb-btn{flex:0 0 auto}.onb-btn label{cursor:pointer}
+@media (max-width:700px){.onb-preg{flex-direction:column;align-items:flex-start}.onb-prog{text-align:left;width:100%}}
+
 
   /* v55 · ingreso en formulario */
   .f-seg{display:inline-flex;border:1px solid var(--linea);border-radius:999px;overflow:hidden;background:#fff}
@@ -13707,7 +13748,7 @@ $("esp-xlsx").onclick = () => {
 /* =====================================================================
    v16 · Aviso de versión: si la base es más nueva que esta página, avisa que hay una página más nueva
    ===================================================================== */
-const VERSION_PAGINA = 208;
+const VERSION_PAGINA = 210;
 async function revisarVersion(){
   try {
     const { data } = await db.from("schema_migracion").select("version").order("version", { ascending: false }).limit(1);
@@ -14786,14 +14827,16 @@ window.PortalATR = (() => {
   const nuevaClave = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2));
 
   function montar(o){
-    const S = { sb: o.sb, cont: o.cont, fr: o.franquicia || null, ses: null, deudas: [], pagos: [], facturas: [], fpdf: new Map(), obras: null, cfx: null, cfxSec: "Clientes", cfxEst: "pend", cfxSel: new Set(), cfxMsg: "", qf: "", tab: "deudas", filtro: "pend", sel: new Set(), cargando: false };
+    const S = { sb: o.sb, cont: o.cont, fr: o.franquicia || null, ses: null, deudas: [], pagos: [], facturas: [], fpdf: new Map(), obras: null, cfx: null, cfxSec: "Clientes", cfxEst: "pend", cfxSel: new Set(), cfxMsg: "", qf: "", tab: "deudas", sec: "", fin: null, finF: "activas", finQ: "", docs: null, carga: null, docMsg: "", docQ: "", docTodas: false, filtro: "pend", sel: new Set(), cargando: false };
     const rpc = (fn, args) => S.sb.rpc(fn, args);
     const args = () => (S.fr ? { p_franquicia: S.fr } : {});
 
     async function cargar(){
       S.cont.innerHTML = `<div class="ptl"><p class="ptl-nota">Cargando tus deudas…</p></div>`;
-      const [s, d, p, f, c] = await Promise.all([rpc("portal_sesion", args()), rpc("portal_deudas", args()), rpc("portal_mis_pagos", args()), rpc("portal_facturas", args()),
-                                                 rpc("portal_control_facturas", args())]);
+      const [s, d, p, f, c, ob] = await Promise.all([rpc("portal_sesion", args()), rpc("portal_deudas", args()), rpc("portal_mis_pagos", args()), rpc("portal_facturas", args()),
+                                                 rpc("portal_control_facturas", args()), rpc("portal_onb_datos", args())]);
+      S.onb = ob.error || !ob.data ? null : ob.data;                       // sin 201_… el portal funciona igual, sin onboarding
+      if (!S.sec) S.sec = S.onb && !S.onb.activada ? "onb" : "cob";        // franquicia en onboarding: entra directo a sus documentos
       S.cfx = c.error || !c.data || !c.data.habilitado ? null : c.data;   // sólo empresas de ATR (sin 58_… el portal funciona igual)
       const err = s.error || d.error || p.error;
       if (err) {
@@ -14801,7 +14844,7 @@ window.PortalATR = (() => {
           ? "Falta ejecutar 53_portal_franquiciados.sql en Supabase." : esc(err.message)}</div></div>`;
         if (o.alError) o.alError(err); return;
       }
-      S.ses = s.data; S.deudas = d.data || []; S.pagos = p.data || []; S.obras = null;
+      S.ses = s.data; S.deudas = d.data || []; S.pagos = p.data || []; S.obras = null; S.fin = null; S.docs = null;
       S.facturas = f.error ? [] : (f.data || []);           // sin 54_facturas_pdf.sql: el portal funciona igual, sin facturas
       S.fpdf = new Map(S.facturas.filter(x => x.ruta).map(x => [String(x.folio), x.ruta]));
       const vivos = new Set(S.deudas.filter(x => PENDIENTE.includes(x.estado)).map(x => x.id));
@@ -14821,9 +14864,14 @@ window.PortalATR = (() => {
       let h = `<div class="ptl">
         ${ses.vista_previa ? `<div class="ptl-aviso amb"><b>Vista previa de Operaciones:</b> así ve el portal el franquiciado de ${esc(ses.franquicia)}. Si ya sabes que pagó, elige sus deudas y usa <b>Pagar → Transferencia → Registrar pago</b>: queda aceptado, en Pagos franquiciados y en Conciliación › Por conciliar.</div>` : ""}
         <div class="ptl-cab"><div><h2>Hola, ${esc(ses.razon_social || ses.franquicia)}</h2>
-          <p class="ptl-sub">Aquí ves lo que tu franquicia debe a Inversiones Atrium Chile SpA y puedes pagarlo.</p>
+          <p class="ptl-sub">Tu portal de franquiciado: onboarding, cobranza, finanzas de tus obras y documentos.</p>
           <div class="ptl-id"><span>Franquicia <b>${esc(ses.franquicia)}</b></span>${ses.rut ? `<span>RUT <b>${esc(ses.rut)}</b></span>` : ""}${ses.ciudad ? `<span>${esc(ses.ciudad)}</span>` : ""}</div></div>
           <button class="ptl-btn sec chico" data-p="act">Actualizar</button></div>
+        <nav class="ptl-menu">${[S.onb ? ["onb", "📋", "Onboarding", onbPend()] : null, ["cob", "💳", "Cobranza", pend.length], ["fin", "📊", "Finanzas", 0], ["doc", "📁", "Documentos", 0]]
+          .filter(Boolean).map(([k, ic, t, n]) => `<button data-sec="${k}" class="${S.sec === k ? "on" : ""}"><span>${ic}</span>${t}${n ? `<small>${n}</small>` : ""}</button>`).join("")}</nav>`;
+      if (S.sec === "onb" && !S.onb) S.sec = "cob";
+      if (S.sec !== "cob") { h += S.sec === "onb" ? listaOnb() : S.sec === "fin" ? listaFin() : listaDocs(); S.cont.innerHTML = h + `</div>`; return; }
+      h += `
         <div class="ptl-kpis">
           <div class="ptl-kpi total ${S.filtro === "pend" ? "on" : ""}" data-f="pend"><div class="t">Total por pagar</div><div class="v">${clp(suma(pend))}</div><div class="s">${pend.length} deuda(s)${esp.length ? ` · + ${clp(suma(esp))} esperando factura` : ""}</div></div>
           <div class="ptl-kpi venc ${S.filtro === "venc" ? "on" : ""}" data-f="venc"><div class="t">Vencido</div><div class="v">${clp(suma(venc))}</div><div class="s">${venc.length ? venc.length + " deuda(s) vencida(s)" : "Estás al día"}</div></div>
@@ -14833,12 +14881,63 @@ window.PortalATR = (() => {
         <div class="ptl-tabs"><button data-tab="deudas" class="${S.tab === "deudas" ? "on" : ""}">Mis deudas</button>
           <button data-tab="pagos" class="${S.tab === "pagos" ? "on" : ""}">Mis pagos${nRev ? `<small>${nRev}</small>` : ""}</button>
           <button data-tab="facturas" class="${S.tab === "facturas" ? "on" : ""}">Mis facturas</button>
-          <button data-tab="obras" class="${S.tab === "obras" ? "on" : ""}">Mis obras</button>
           ${S.cfx ? `<button data-tab="cfx" class="${S.tab === "cfx" ? "on" : ""}">Control de facturas${cfxPend().length ? `<small>${cfxPend().length}</small>` : ""}</button>` : ""}</div>`;
       if (S.tab === "cfx" && !S.cfx) S.tab = "deudas";
+      if (S.tab === "onb" || S.tab === "obras") S.tab = "deudas";
       h += S.tab === "deudas" ? tablaDeudas() : S.tab === "pagos" ? listaPagos() : S.tab === "facturas" ? listaFacturas() : S.tab === "cfx" ? listaCfx() : listaObras();
       h += `</div>`;
       S.cont.innerHTML = h;
+    }
+
+    // ---------------- v201 · Documentación de onboarding (los documentos quedan «Recibidos» en ATRIUM GO › V°B° Legal) ----------------
+    const ONB_SECC = [["Representantes legales", "👤", "Los socios o representantes legales: queremos conocer a las personas detrás de la franquicia."],
+                      ["Empresa", "🏢", "Documentos legales de la sociedad."], ["Finanzas y tributario", "📊", "Situación financiera y tributaria."]];
+    const onbAplican = () => (S.onb ? S.onb.docs : []).filter(d => d.aplica);
+    const onbPend = () => onbAplican().filter(d => d.estado !== "Recibido" && d.estado !== "No aplica").length;
+    function listaOnb(){
+      const O = S.onb; if (!O) return `<p class="ptl-nota">No se pudo cargar la documentación.</p>`;
+      const c = O.condiciones || {}, ap = onbAplican(), ok = ap.filter(d => d.estado === "Recibido" || d.estado === "No aplica").length, prev = O.vista_previa;
+      const preg = (k, t, s) => `<div class="onb-preg"><div><b>${t}</b><small>${s}</small></div><div class="onb-seg">${[[true, "Sí"], [false, "No"]].map(([v, et]) =>
+        `<button data-onbc="${k}" data-v="${v}" class="${c[k] === v ? "on" : ""}" ${prev ? "disabled" : ""}>${et}</button>`).join("")}</div></div>`;
+      let h = `${S.onbMsg ? `<div class="ptl-aviso ${S.onbMsg.startsWith("✓") ? "ok" : "rojo"}">${S.onbMsg}</div>` : ""}
+        <div class="ptl-caja onb-cab"><div class="onb-t"><h3>Documentación onboarding</h3>
+          <p class="ptl-nota" style="margin:2px 0 0">Sube cada documento en su espacio (PDF o foto, hasta 20 MB por archivo). Puedes subir una parte ahora y el resto después: lo que subes queda recibido de inmediato.</p></div>
+          <div class="onb-prog"><div class="onb-bar"><i style="width:${ap.length ? Math.round(100 * ok / ap.length) : 0}%"></i></div><span><b>${ok}</b> de ${ap.length} documentos</span></div></div>
+        <div class="ptl-caja onb-cond"><h4>Antes de empezar</h4>
+          ${preg("tiene_trabajadores", "¿La empresa tiene trabajadores contratados?", "Si es Sí, se piden el certificado F30-1 y la afiliación a la mutual.")}
+          ${preg("empresa_en_un_dia", "¿La sociedad se constituyó en Empresa en un Día?", "Constituida en línea en registrodeempresasysociedades.cl: se piden los certificados de ese registro.")}
+          ${preg("empresa_nueva", "¿Es una empresa nueva (menos de un año, sin balance ni declaración anual)?", "Si es Sí, no se piden balances ni declaraciones de la sociedad: el respaldo financiero es el de los representantes legales.")}</div>`;
+      for (const [sec, ic, sub] of ONB_SECC) {
+        const L = ap.filter(d => d.seccion === sec); if (!L.length) continue;
+        const n = L.filter(d => d.estado === "Recibido" || d.estado === "No aplica").length;
+        h += `<div class="ptl-caja onb-sec"><div class="onb-sec-t"><span class="ic">${ic}</span><div><b>${sec}</b><small>${sub}</small></div><span class="onb-cnt ${n === L.length ? "ok" : ""}">${n} de ${L.length}</span></div>
+          ${L.map(d => { const rec = d.estado === "Recibido" || d.estado === "No aplica", subiendo = S.onbSub === d.doc;
+            return `<div class="onb-doc ${rec ? "listo" : ""}"><div class="onb-est">${rec ? "✓" : ""}</div>
+              <div class="onb-tx"><div class="onb-nom">${esc(d.nombre)}</div><div class="onb-ay">${esc(d.ayuda || "")}</div>
+                ${d.estado === "No aplica" ? `<div class="onb-ay"><b>No aplica</b> (definido por Operaciones)</div>` : ""}
+                ${(d.archivos || []).map(a => `<div class="onb-arch">📎 <button class="ptl-link" data-onbver="${esc(a.ruta)}">${esc(a.nombre)}</button> <span class="d">${fec(a.subido_en)}</span>${prev ? "" : ` <button class="ptl-link quitar" data-onbq="${a.id}" title="Quitar este archivo">Quitar</button>`}</div>`).join("")}</div>
+              <div class="onb-btn">${prev ? "" : subiendo ? `<span class="d">Subiendo…</span>` : `<label class="ptl-btn ${rec ? "sec " : ""}chico">${rec ? "Agregar" : "Subir"}<input type="file" data-onbdoc="${esc(d.doc)}" data-onbn="${d.orden}" ${d.multiple ? "multiple" : ""} accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.xls,.xlsx" hidden></label>`}</div></div>`; }).join("")}</div>`;
+      }
+      h += `<p class="ptl-nota">${prev ? "<b>Vista previa de Operaciones:</b> no se pueden subir documentos en nombre del franquiciado." : "Cada documento que subes queda registrado y Operaciones lo revisa. Si necesitamos algo más, te escribiremos."}</p>`;
+      return h;
+    }
+    async function onbCargar(){ const r = await rpc("portal_onb_datos", args()); S.onb = r.error ? null : r.data; }
+    async function onbSubir(inp){
+      const files = [...inp.files], doc = inp.dataset.onbdoc, n = inp.dataset.onbn; if (!files.length) return;
+      const grande = files.find(f => f.size > 20 * 1048576); if (grande) { S.onbMsg = `<b>${esc(grande.name)}</b> pesa más de 20 MB: comprímelo o divídelo.`; return dibujar(); }
+      S.onbSub = doc; S.onbMsg = ""; dibujar(); let okN = 0, err = "";
+      for (const f of files) {
+        const limpio = f.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "_").slice(-80);
+        const ruta = `${S.onb.franquicia_id}/${String(n).padStart(2, "0")}_${Date.now()}_${limpio}`;
+        const up = await S.sb.storage.from("onboarding").upload(ruta, f, { upsert: false, contentType: f.type || undefined });
+        if (up.error) { err = up.error.message; break; }
+        const r = await rpc("portal_onb_registrar", { p: { doc, ruta, nombre: f.name, bytes: String(f.size) } });
+        if (r.error) { err = r.error.message; break; }
+        okN++;
+      }
+      S.onbSub = null; await onbCargar();
+      S.onbMsg = err ? `<b>No se pudo subir:</b> ${esc(err)}${okN ? ` (se subieron ${okN} archivo(s) antes del error)` : ""}` : `✓ ${okN} archivo(s) recibido(s).`;
+      dibujar();
     }
 
     function filtradas(){
@@ -14979,8 +15078,7 @@ window.PortalATR = (() => {
         t = "Pagar deudas"; b = pasos + resumen + `<p style="margin:14px 0 8px;font-weight:600">¿Cómo quieres pagar?</p><div class="ptl-opc">
           <button class="ptl-op" data-via="banco" ${online ? "" : "disabled"}><span class="i">🏦</span><span><b>Pagar con tu banco${online ? `<span class="ptl-tag rec">Recomendado</span>` : `<span class="ptl-tag prox">Próximamente</span>`}</b>
             <small>${online ? "Eliges tu banco, apruebas con tu clave y el pago se confirma al instante." : "Pronto podrás pagar eligiendo tu banco, como en el SII. Por ahora usa la transferencia."}</small></span></button>
-          <button class="ptl-op" data-via="transf"><span class="i">⇄</span><span><b>Transferencia bancaria</b><small>Transfiere desde tu banco a la cuenta de Atrium y luego informa el pago con el comprobante.</small></span></button>
-          ${S.ses.vista_previa && typeof o.descontarObras === "function" ? `<button class="ptl-op" data-via="obras"><span class="i">⇆</span><span><b>Descontar de fondos de otras obras <span class="ptl-tag rec">Operaciones</span></b><small>Paga con el saldo disponible de otras obras de esta franquicia. Eliges cuánto se descuenta de cada obra.</small></span></button>` : ""}</div>`;
+          <button class="ptl-op" data-via="transf"><span class="i">⇄</span><span><b>Transferencia bancaria</b><small>Transfiere desde tu banco a la cuenta de Atrium y luego informa el pago con el comprobante.</small></span></button></div>`;
         f = `<button class="ptl-btn sec" data-pp="cerrar">Cancelar</button><span></span>`;
       } else if (F.paso === 2) {
         const fila = (k, v, copia, extra = "") => `<div class="${extra}"><span>${k}</span><b>${esc(v)}</b>${copia ? `<button class="ptl-copiar" data-copiar="${esc(copia)}">Copiar</button>` : "<span></span>"}</div>`;
@@ -14993,21 +15091,17 @@ window.PortalATR = (() => {
             <button class="ptl-copiar" data-copiar="__todo">Copiar todos los datos</button></div>`;
         f = `<button class="ptl-btn sec" data-pp="atras">Atrás</button><button class="ptl-btn" data-pp="siguiente">Ya transferí →</button>`;
       } else if (F.paso === 3) {
-        const vp = S.ses.vista_previa, opc = vp ? ` <small style="font-weight:400;color:var(--p-gris)">(opcional)</small>` : "";
-        t = vp ? "Registrar pago (Operaciones)" : "Informa tu pago"; b = pasos + `<div class="ptl-aviso azul" style="margin-bottom:14px">Total transferido: <b>${clp(F.total)}</b> · ${F.L.length} deuda(s)</div>
-          ${vp ? `<div class="ptl-aviso amb" style="margin-bottom:14px">Lo registras tú: queda <b>aceptado</b> al tiro, como pago recibido en Pagos franquiciados y en <b>Conciliación › Por conciliar</b> hasta que tenga fecha de cartola.</div>` : ""}
+        t = "Informa tu pago"; b = pasos + `<div class="ptl-aviso azul" style="margin-bottom:14px">Total transferido: <b>${clp(F.total)}</b> · ${F.L.length} deuda(s)</div>
           <div class="ptl-form">
             <label>Fecha de la transferencia<input type="date" id="ptl-fecha" max="${hoyISO()}" value="${hoyISO()}"></label>
-            <label>Banco de origen${opc}<select id="ptl-banco"><option value="">Elige…</option>${BANCOS.map(x => `<option>${x}</option>`).join("")}</select></label>
-            <label>N° de operación o comprobante${opc}<input id="ptl-op" maxlength="40" placeholder="Aparece en el comprobante del banco"></label>
-            <label>Comprobante (PDF o imagen)${opc}<input type="file" id="ptl-comp" accept=".pdf,image/*"></label>
+            <label>Banco de origen<select id="ptl-banco"><option value="">Elige…</option>${BANCOS.map(x => `<option>${x}</option>`).join("")}</select></label>
+            <label>N° de operación o comprobante<input id="ptl-op" maxlength="40" placeholder="Aparece en el comprobante del banco"></label>
+            <label>Comprobante (PDF o imagen)<input type="file" id="ptl-comp" accept=".pdf,image/*"></label>
             <label class="full">Comentario (opcional)<textarea id="ptl-com" rows="2" maxlength="500"></textarea></label></div>
           <div class="ptl-err" id="ptl-err"></div>`;
-        f = `<button class="ptl-btn sec" data-pp="atras">Atrás</button><button class="ptl-btn" data-pp="enviar">${S.ses.vista_previa ? "Registrar pago" : "Informar pago"}</button>`;
+        f = `<button class="ptl-btn sec" data-pp="atras">Atrás</button><button class="ptl-btn" data-pp="enviar" ${S.ses.vista_previa ? "disabled title='Vista previa: sólo el franquiciado informa sus pagos'" : ""}>Informar pago</button>`;
       } else {
-        t = S.ses.vista_previa ? "Pago registrado" : "Pago informado"; b = S.ses.vista_previa ? `<div class="ptl-listo"><div class="ok">✓</div><h3 style="margin:0 0 6px">Pago registrado</h3>
-          <p class="ptl-sub">Registro N° <b>${F.res.id}</b> por <b>${clp(F.total)}</b> · ${F.res.cobros ?? F.L.length} deuda(s) quedaron como pago recibido.
-            Ya están en <b>Pagos franquiciados</b> y en <b>Conciliación › Por conciliar</b>; pasan a Pagado cuando les pongas la fecha de cartola.</p></div>` : `<div class="ptl-listo"><div class="ok">✓</div><h3 style="margin:0 0 6px">Recibimos tu aviso de pago</h3>
+        t = "Pago informado"; b = `<div class="ptl-listo"><div class="ok">✓</div><h3 style="margin:0 0 6px">Recibimos tu aviso de pago</h3>
           <p class="ptl-sub">Aviso N° <b>${F.res.id}</b> por <b>${clp(F.total)}</b>. Operaciones lo verificará con el banco; cuando quede confirmado,
             tus deudas pasarán a <b>Pago recibido</b>. Puedes seguir el estado en <b>Mis pagos</b>.</p>
           <p class="ptl-nota">Si tienes dudas escribe a ${esc(c.correo || "")}.</p></div>`;
@@ -15027,8 +15121,6 @@ window.PortalATR = (() => {
       const via = e.target.closest("[data-via]");
       if (via && !via.disabled) {
         if (via.dataset.via === "transf") { F.paso = 2; return pintarPago(); }
-        if (via.dataset.via === "obras") { const L = F.L.map(x => ({ id: x.id, id_pago: x.id_pago, concepto: x.concepto, folio: x.documento, vencimiento: x.vencimiento, monto: Number(x.saldo) }));
-          cerrarPago(); return o.descontarObras({ franquicia: S.ses.franquicia, franquiciado: S.ses.razon_social, cobros: L }, () => { S.sel.clear(); cargar(); }); }
         return pagarConBanco();
       }
       const a = e.target.closest("[data-pp]"); if (!a) return;
@@ -15040,11 +15132,10 @@ window.PortalATR = (() => {
       if (k === "enviar") return enviarTransferencia(a);
     }
     async function enviarTransferencia(btn){
-      if (F.enviando) return;
+      if (F.enviando || S.ses.vista_previa) return;
       const q = id => F.fondo.querySelector("#" + id), err = q("ptl-err");
       const fecha = q("ptl-fecha").value, banco = q("ptl-banco").value, op = q("ptl-op").value.trim(), arch = q("ptl-comp").files[0], com = q("ptl-com").value.trim();
       err.textContent = "";
-      if (S.ses.vista_previa) return registrarOperaciones(btn, { fecha, banco, op, arch, com, err });
       if (!fecha) return err.textContent = "Indica la fecha de la transferencia.";
       if (!banco) return err.textContent = "Elige el banco desde el que transferiste.";
       if (!op) return err.textContent = "Indica el N° de operación (aparece en el comprobante).";
@@ -15065,29 +15156,6 @@ window.PortalATR = (() => {
         F.res = r.data; F.paso = 4; pintarPago();
       } catch (ex) {
         err.textContent = ex.message || String(ex); btn.disabled = false; btn.textContent = "Informar pago";
-      } finally { if (F) F.enviando = false; }
-    }
-    // Operaciones registra un pago que ya sabe hecho (84_pago_registrado_operaciones.sql): comprobante, banco y N° opcionales.
-    async function registrarOperaciones(btn, x){
-      const err = x.err;
-      if (!x.fecha) return err.textContent = "Indica la fecha del pago.";
-      if (x.arch && x.arch.size > 10 * 1024 * 1024) return err.textContent = "El comprobante no puede pesar más de 10 MB.";
-      F.enviando = true; btn.disabled = true; btn.textContent = "Registrando…";
-      try {
-        if (x.arch && !F.ruta) {
-          const nombre = x.arch.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w.\-]+/g, "_").slice(-80);
-          const ruta = `portal/${S.ses.franquicia_id}/${hoyISO()}_${F.clave.slice(0, 8)}_ops_${nombre}`;
-          const up = await S.sb.storage.from("comprobantes").upload(ruta, x.arch, { upsert: false, contentType: x.arch.type || undefined });
-          if (up.error && !/exists|duplicate/i.test(up.error.message)) throw new Error("No se pudo subir el comprobante (" + up.error.message + "). Quítalo para registrar sin comprobante.");
-          F.ruta = ruta;
-        }
-        const r = await rpc("portal_registrar_pago_operaciones", { p: { franquicia: S.ses.franquicia, items: F.L.map(y => ({ id: y.id })), fecha: x.fecha,
-                             banco_origen: x.banco || null, n_operacion: x.op || null, comentario: x.com || null,
-                             comprobante_ruta: x.arch ? F.ruta : null, comprobante_nombre: x.arch ? x.arch.name : null, clave: F.clave } });
-        if (r.error) throw new Error(/does not exist|schema cache|Could not find/i.test(r.error.message) ? "Falta ejecutar 84_pago_registrado_operaciones.sql en Supabase." : r.error.message);
-        F.res = r.data; F.paso = 4; pintarPago();
-      } catch (ex) {
-        err.textContent = ex.message || String(ex); btn.disabled = false; btn.textContent = "Registrar pago";
       } finally { if (F) F.enviando = false; }
     }
     // ETAPA 2: aquí se conecta el proveedor (Fintoc / Khipu / Mercado Pago). La deuda NO cambia hasta que el banco confirme.
@@ -15181,11 +15249,246 @@ window.PortalATR = (() => {
       doc.save(`Control de facturas ${S.ses.franquicia} ${hoyISO()}.pdf`);
     }
 
+    // ---------------- v210 · Finanzas (obras, ingresos, egresos y saldo) ----------------
+    const sinSent = t => String(t || "").replace(/ \((egreso|ingreso)\)$/, "");
+    const mon = v => (Number(v) < 0 ? "-" : "") + clp(Math.abs(Number(v) || 0));
+    const FIN_COLS = [[["Pagos del cliente"], "Pagado por clientes"], [["Materiales y proveedores"], "Materiales y proveedores"],
+                      [["Royalties", "Comisión pago con tarjeta", "Aquí Club", "Descuentos por obligaciones", "Otros"], "Royalties, comisiones y otros"],
+                      [["Transferido a tu franquicia"], "Transferido a ti"]];
+    const finVal = (o, ks) => ks.reduce((a, k) => a + Number(((o && o.conceptos) || o || {})[k] || 0), 0);
+    async function finCargar(){
+      const r = await rpc("portal_fin_resumen", args());
+      S.fin = r.error ? { error: /does not exist|schema cache/i.test(r.error.message) ? "Falta ejecutar 210_portal_finanzas_documentos.sql." : r.error.message } : r.data;
+      if (S.sec === "fin") dibujar();
+    }
+    function listaFin(){
+      if (!S.fin) { finCargar(); return `<p class="ptl-nota">Cargando tus obras…</p>`; }
+      if (S.fin.error) return `<div class="ptl-aviso rojo">${esc(S.fin.error)}</div>`;
+      const T = S.fin.totales || {}, v = k => Number(T[k] || 0);
+      const cerr = o => ["Cerrada", "Renuncia", "Finalizada"].includes(o.estado);
+      const q = (S.finQ || "").trim().toLowerCase();
+      const L = (S.fin.obras || []).filter(o => (S.finF === "todas" || (S.finF === "cerradas" ? cerr(o) : !cerr(o)))
+                                            && (!q || [o.obra, o.cliente, o.estado].join(" ").toLowerCase().includes(q)));
+      const usadas = FIN_COLS;
+      const n = f => (S.fin.obras || []).filter(f).length;
+      let h = `<div class="ptl-kpis">
+          <div class="ptl-kpi"><div class="t">Pagado por tus clientes</div><div class="v">${clp(v("Pagos del cliente"))}</div><div class="s">${n(() => true)} obra(s)</div></div>
+          <div class="ptl-kpi"><div class="t">Materiales y proveedores</div><div class="v">${clp(-v("Materiales y proveedores"))}</div><div class="s">Pagado desde las obras</div></div>
+          <div class="ptl-kpi"><div class="t">Transferido a tu franquicia</div><div class="v">${clp(-v("Transferido a tu franquicia"))}</div><div class="s">Royalties, comisiones y otros: ${clp(-(v("Royalties") + v("Comisión pago con tarjeta") + v("Aquí Club") + v("Descuentos por obligaciones") + v("Otros")))}</div></div>
+          <div class="ptl-kpi total"><div class="t">Saldo en tus obras</div><div class="v">${mon(S.fin.saldo)}</div><div class="s">${Number(S.fin.por_confirmar) ? `${mon(S.fin.por_confirmar)} por confirmar en banco` : "Todo confirmado en banco"}</div></div>
+        </div>
+        <div class="ptl-filtros" style="align-items:center;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <div class="onb-seg">${[["activas", `Activas (${n(o => !cerr(o))})`], ["cerradas", `Cerradas (${n(cerr)})`], ["todas", "Todas"]].map(([k, t]) => `<button data-finf="${k}" class="${S.finF === k ? "on" : ""}">${t}</button>`).join("")}</div>
+          <input class="ptl-buscar" data-finq="1" value="${esc(S.finQ || "")}" placeholder="Buscar obra o cliente…"></div>`;
+      if (!L.length) return h + `<div class="ptl-caja"><div class="ptl-vacio"><div class="ico">—</div>No hay obras en esta vista.</div></div>`;
+      h += `<div class="ptl-caja" style="overflow:auto"><table class="ptl-tabla ptl-fin"><thead><tr><th>Obra</th><th class="n">Contrato</th>
+        ${usadas.map(([, t]) => `<th class="n">${t}</th>`).join("")}<th class="n">Saldo en obra</th><th></th></tr></thead><tbody>
+        ${L.map(o => `<tr><td class="t-con"><div class="c">${esc(o.cliente || "(sin cliente)")}</div><div class="d">${esc(o.obra)} · ${esc(o.estado || "")}${o.avance_pct != null ? ` · ${Math.round(100 * o.avance_pct)}%` : ""}</div></td>
+          <td class="n">${o.contrato == null ? "" : clp(o.contrato)}</td>
+          ${usadas.map(([k]) => { const x = finVal(o, k); return `<td class="n">${x ? mon(x) : `<span class="d">—</span>`}</td>`; }).join("")}
+          <td class="n t-mon"><b>${mon(o.saldo)}</b>${Number(o.por_confirmar) ? `<div class="d">${mon(o.por_confirmar)} por confirmar</div>` : ""}</td>
+          <td class="n t-btn"><button class="ptl-btn sec chico" data-finobra="${esc(o.obra)}">Ver hoja</button></td></tr>`).join("")}</tbody>
+        <tfoot><tr><td><b>Total (${L.length})</b></td><td class="n"><b>${clp(L.reduce((a, o) => a + Number(o.contrato || 0), 0))}</b></td>
+          ${usadas.map(([k]) => `<td class="n"><b>${mon(L.reduce((a, o) => a + finVal(o, k), 0))}</b></td>`).join("")}
+          <td class="n"><b>${mon(L.reduce((a, o) => a + Number(o.saldo || 0), 0))}</b></td><td></td></tr></tfoot></table></div>
+        <p class="ptl-nota">Montos confirmados en banco (los egresos van en negativo). Saldo en obra = lo pagado por el cliente menos lo ya pagado o transferido desde la obra.</p>`;
+      return h;
+    }
+    async function finVerObra(cod){
+      const r = await rpc("portal_fin_obra", Object.assign({ p_obra: cod }, args()));
+      if (r.error || !r.data) return alert("No se pudo abrir la hoja de la obra" + (r.error ? ": " + r.error.message : "."));
+      const d = r.data, e = d.enc || {}, total = Number(e.monto_total_contrato) || 0;
+      const fila = (t, v) => v == null || v === "" ? "" : `<div><span>${t}</span><b>${v}</b></div>`;
+      const pct = x => x == null ? "" : Math.round(100 * Number(x)) + "%";
+      const orden = ["Pago cliente (ingreso)", "Royalty canal (egreso)", "Royalty marketing (egreso)", "Comisión Getnet (egreso)", "Pago proveedores (egreso)", "Aquí Club (egreso)", "Transferencia franquiciado (egreso)"];
+      const res = [...(d.resumen || [])].sort((a, b) => ((orden.indexOf(a.item) + 1) || 99) - ((orden.indexOf(b.item) + 1) || 99));
+      const sum = k => res.reduce((a, x) => a + Number(x[k] || 0), 0);
+      const est = m => m.estado === "Pagado" ? `<span class="ptl-est Pagada">Pagado${m.fecha_pagado ? " " + fec(m.fecha_pagado) : ""}</span>`
+                     : m.estado === "Aplicado" ? `<span class="ptl-est Aceptado">Aplicado</span>` : `<span class="ptl-est Por-vencer">Pendiente</span>`;
+      const fondo = document.createElement("div"); fondo.className = "ptl ptl-fondo fin-imp";
+      fondo.innerHTML = `<div class="ptl-modal" style="width:min(980px,100%)"><div class="mc"><h3>${esc(e.cliente || "")} <span class="d" style="font-weight:400;color:var(--p-gris)">· ${esc(e.obra || cod)}</span></h3>
+          <div class="no-imp" style="display:flex;gap:8px;align-items:center"><button class="ptl-btn sec chico" data-imp="1">Imprimir / PDF</button><button class="mx" aria-label="Cerrar">×</button></div></div>
+        <div class="mb">
+          <div class="ptl-cuenta ptl-hoja">${fila("Cliente", esc(e.cliente || ""))}${fila("RUT cliente", esc(e.rut_cliente || ""))}${fila("Representante legal", esc(e.rrll || ""))}
+            ${fila("Canal", esc(e.canal || ""))}${fila("Royalty canal", pct(e.royalty_canal_pct))}${fila("Royalty marketing", pct(e.royalty_marketing_pct))}
+            ${fila("Estado", esc(e.estado || ""))}${fila("Avance", pct(e.avance_pct))}${fila("Fecha contrato", e.fecha_contrato ? fec(e.fecha_contrato) : "")}
+            ${fila("Inicio / término", [e.fecha_inicio, e.fecha_termino].filter(Boolean).map(fec).join(" → "))}
+            ${fila("Contrato neto", e.monto_neto_contrato == null ? "" : clp(e.monto_neto_contrato))}${fila("Contrato total (IVA incl.)", total ? clp(total) : "")}</div>
+          <p class="fin-t">Resumen financiero</p>
+          <div class="ptl-caja"><table class="ptl-tabla"><thead><tr><th>Concepto</th><th class="n">Registrado</th><th class="n">Pagado</th><th class="n">Pendiente</th></tr></thead><tbody>
+            ${res.map(x => `<tr><td>${esc(sinSent(x.item))}</td><td class="n">${mon(x.documentado)}</td><td class="n">${mon(x.pagado)}</td><td class="n">${Number(x.pendiente) ? mon(x.pendiente) : "—"}</td></tr>`).join("")
+              || `<tr><td colspan="4"><span class="d">Sin movimientos.</span></td></tr>`}</tbody>
+            <tfoot><tr><td><b>Saldo de la obra</b></td><td class="n"><b>${mon(sum("documentado"))}</b></td><td class="n"><b>${mon(sum("pagado"))}</b></td><td class="n"><b>${mon(sum("pendiente"))}</b></td></tr></tfoot></table></div>
+          ${(d.oc || []).length ? `<p class="fin-t">Compra de materiales</p>
+          <div class="ptl-caja" style="overflow:auto"><table class="ptl-tabla"><thead><tr><th>N° OC</th><th>Proveedor</th><th>Estado</th><th class="n">Monto OC</th><th>Facturas</th><th class="n">Pagado</th><th class="n">Por facturar</th></tr></thead><tbody>
+            ${d.oc.map(x => `<tr><td><b>${esc(x.numero_oc || "")}</b></td><td>${esc(x.proveedor || "")}</td><td><span class="d">${esc(x.estado || "")}</span></td><td class="n">${clp(x.monto_oc)}</td>
+              <td>${esc(x.facturas || "")}</td><td class="n">${clp(x.pagado)}</td><td class="n">${Number(x.por_facturar) ? clp(x.por_facturar) : "—"}</td></tr>`).join("")}</tbody></table></div>` : ""}
+          <p class="fin-t">Movimientos de la obra · ${(d.mov || []).length}</p>
+          <div class="ptl-caja" style="overflow:auto"><table class="ptl-tabla"><thead><tr><th>Fecha</th><th>Concepto</th><th class="n">Monto</th><th>Estado</th><th>Medio de pago</th><th>N° factura</th><th>Proveedor</th></tr></thead><tbody>
+            ${(d.mov || []).map(m => `<tr><td class="t-fe">${fec(m.fecha)}</td><td>${esc(sinSent(m.item))}</td><td class="n">${mon(m.monto)}</td><td>${est(m)}</td>
+              <td><span class="d">${esc(m.medio_pago || "")}</span></td><td>${m.factura ? (/^Pago cliente/.test(m.item || "") ? esc(m.factura) : folios(m.factura)) : ""}</td><td><span class="d">${esc(m.proveedor || "")}</span></td></tr>`).join("")
+              || `<tr><td colspan="7"><span class="d">Sin movimientos.</span></td></tr>`}</tbody></table></div>
+          ${(d.docs || []).length ? `<p class="fin-t">Tus documentos de esta obra · ${d.docs.length}</p>
+          <div class="ptl-caja"><table class="ptl-tabla"><tbody>${d.docs.map(x => `<tr><td>${esc(x.tipo)}${x.folio ? ` N° ${esc(x.folio)}` : ""}</td><td><span class="d">${esc(x.nombre)}</span></td><td class="t-fe">${fec(x.subido_en)}</td>
+            <td class="n no-imp"><button class="ptl-btn sec chico" data-docver="${esc(x.ruta)}">Ver</button></td></tr>`).join("")}</tbody></table></div>` : ""}
+          <p class="ptl-nota">Pagado = confirmado en la cartola del banco. Aplicado = descuento o cargo registrado sin movimiento bancario.</p></div></div>`;
+      document.body.appendChild(fondo);
+      fondo.addEventListener("click", ev => {
+        if (ev.target === fondo || ev.target.closest(".mx")) return fondo.remove();
+        if (ev.target.closest("[data-imp]")) { document.body.classList.add("fin-print"); window.print(); return setTimeout(() => document.body.classList.remove("fin-print"), 500); }
+        const b = ev.target.closest("[data-pdf]"); if (b) return verPdf(b.dataset.pdf);
+        const dv = ev.target.closest("[data-docver]"); if (dv) return docVer(dv.dataset.docver);
+      });
+    }
+
+    // ---------------- v210 · Documentos por obra (con carga masiva de carpetas) ----------------
+    const DOC_TIPOS = ["Factura al cliente", "Factura de proveedor", "Nota de crédito", "Contrato / anexo", "Otro"];
+    const DOC_EXT = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", xml: "application/xml",
+                      doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                      xls: "application/vnd.ms-excel", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+    const DOC_MAX = 20 * 1024 * 1024;
+    const nrm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    async function docCargar(){
+      const r = await rpc("portal_docs", args());
+      S.docs = r.error ? { error: /does not exist|schema cache/i.test(r.error.message) ? "Falta ejecutar 210_portal_finanzas_documentos.sql." : r.error.message } : r.data;
+      if (S.sec === "doc") dibujar();
+    }
+    function docTipo(nombre){
+      const n = nrm(nombre);
+      if (/\bnota (de )?credito\b|\bnc\b/.test(n)) return "Nota de crédito";
+      if (/proveedor|compra/.test(n)) return "Factura de proveedor";
+      if (/contrato|anexo/.test(n)) return "Contrato / anexo";
+      if (/factura|fact|\bfe\b|\bdte\b|boleta/.test(n) || /\.(pdf|xml)$/i.test(nombre)) return "Factura al cliente";
+      return "Otro";
+    }
+    function docFolio(nombre){
+      const n = String(nombre).replace(/\.[^.]+$/, "");
+      const m = n.match(/(?:factura|fact|fe|folio|n[°ºo]?|nc|dte)[\s_\-.#:]*0*(\d{1,10})/i) || n.match(/(?:^|[^\d])0*(\d{2,8})(?:[^\d]|$)/);
+      return m ? m[1] : "";
+    }
+    // asigna un archivo a una obra: por código de obra, RUT del cliente o nombre del cliente en las carpetas o en el nombre
+    function docAsignar(ruta){
+      const obras = (S.docs && S.docs.obras) || [], full = nrm(ruta), toks = new Set(full.split(" ")), rutDig = String(ruta).replace(/[.\s]/g, "");
+      const porCod = obras.filter(o => { const c = nrm(o.obra); return c && (" " + full + " ").includes(" " + c + " "); });
+      if (porCod.length === 1) return { obra: porCod[0].obra, por: "código" };
+      const porRut = obras.filter(o => { const r = String(o.rut_cliente || "").replace(/[.\s]/g, "").split("-")[0]; return r.length >= 7 && rutDig.includes(r); });
+      if (porRut.length === 1) return { obra: porRut[0].obra, por: "RUT" };
+      let mejor = null, empate = false;
+      for (const o of obras) {
+        const ct = nrm(o.cliente).split(" ").filter(t => t.length >= 3); if (!ct.length) continue;
+        const hit = ct.filter(t => toks.has(t)).length, score = hit / ct.length;
+        if (hit < Math.min(2, ct.length) || score < 0.5) continue;
+        const v = hit + score;
+        if (!mejor || v > mejor.v) { mejor = { obra: o.obra, v }; empate = false; } else if (v === mejor.v) empate = true;
+      }
+      if (mejor && !empate) return { obra: mejor.obra, por: "cliente" };
+      return { obra: "", por: empate ? "varias obras posibles" : "" };
+    }
+    function docPreparar(files, obraFija){
+      const yaHay = new Set(((S.docs && S.docs.docs) || []).map(d => `${d.obra || ""}|${d.nombre}|${d.bytes || ""}`));
+      const filas = [];
+      for (const f of files) {
+        const ruta = f.webkitRelativePath || f.name, nombre = f.name, ext = (nombre.split(".").pop() || "").toLowerCase();
+        if (/^(\.|~\$)|^(thumbs\.db|desktop\.ini)$/i.test(nombre)) continue;
+        const a = obraFija ? { obra: obraFija, por: "" } : docAsignar(ruta);
+        const fila = { f, ruta, nombre, obra: a.obra, por: a.por, tipo: docTipo(nombre), folio: docFolio(nombre), omitir: "" };
+        if (!DOC_EXT[ext]) fila.omitir = "Tipo de archivo no admitido";
+        else if (f.size > DOC_MAX) fila.omitir = "Pesa más de 20 MB";
+        else if (yaHay.has(`${fila.obra}|${nombre}|${f.size}`)) fila.omitir = "Ya estaba subido";
+        filas.push(fila);
+      }
+      S.carga = { filas, subiendo: false, hechos: 0 };
+      S.docMsg = "";
+      dibujar();
+    }
+    function listaDocs(){
+      if (!S.docs) { docCargar(); return `<p class="ptl-nota">Cargando tus documentos…</p>`; }
+      if (S.docs.error) return `<div class="ptl-aviso rojo">${esc(S.docs.error)}</div>`;
+      const prev = S.ses.vista_previa, obras = S.docs.obras || [], docs = S.docs.docs || [];
+      const opts = sel => `<option value="">— elegir obra —</option><option value="-" ${sel === "-" ? "selected" : ""}>Documento general (sin obra)</option>` +
+        obras.map(o => `<option value="${esc(o.obra)}" ${sel === o.obra ? "selected" : ""}>${esc(o.cliente || "(sin cliente)")} · ${esc(o.obra)}</option>`).join("");
+      let h = S.docMsg ? `<div class="ptl-aviso ${/^✓/.test(S.docMsg) ? "ok" : "amb"}">${S.docMsg}</div>` : "";
+      if (S.carga) {
+        const F = S.carga.filas, ok = F.filter(x => !x.omitir && x.obra), sin = F.filter(x => !x.omitir && !x.obra), om = F.filter(x => x.omitir);
+        h += `<div class="ptl-caja" style="padding:14px 16px;margin-bottom:12px"><b>Revisa antes de subir</b> · ${F.length} archivo(s):
+            <span class="ptl-est Pagada">${ok.length} con obra</span> ${sin.length ? `<span class="ptl-est Vencida">${sin.length} sin obra</span>` : ""} ${om.length ? `<span class="ptl-est Esperando-factura">${om.length} se omiten</span>` : ""}
+            <p class="ptl-nota" style="margin:6px 0 0">Asignamos cada archivo a su obra por el código de la obra, el RUT o el nombre del cliente que aparece en la carpeta o en el archivo. Corrige lo que haga falta: los archivos sin obra no se suben.</p></div>
+          <div class="ptl-caja" style="overflow:auto;max-height:60vh"><table class="ptl-tabla ptl-carga"><thead><tr><th>Archivo</th><th>Obra</th><th>Tipo</th><th>N° folio</th></tr></thead><tbody>
+          ${F.map((x, i) => `<tr class="${x.omitir ? "dim" : ""}"><td><div class="c" style="word-break:break-all">${esc(x.nombre)}</div><div class="d" style="word-break:break-all">${esc(x.ruta.split("/").slice(0, -1).join(" / "))}</div></td>
+            <td>${x.omitir ? `<span class="d">${esc(x.omitir)}</span>` : `<select data-cgo="${i}" class="${x.obra ? "" : "falta"}">${opts(x.obra)}</select>${x.por ? `<div class="d">${x.obra ? "por " + esc(x.por) : esc(x.por)}</div>` : ""}`}</td>
+            <td>${x.omitir ? "" : `<select data-cgt="${i}">${DOC_TIPOS.map(t => `<option ${t === x.tipo ? "selected" : ""}>${t}</option>`).join("")}</select>`}</td>
+            <td>${x.omitir ? "" : `<input data-cgf="${i}" value="${esc(x.folio)}" size="8" inputmode="numeric">`}</td></tr>`).join("")}</tbody></table></div>
+          <div class="ptl-barra"><span id="cg-prog">${S.carga.subiendo ? `Subiendo ${S.carga.hechos} de ${ok.length}…` : `<b>${ok.length}</b> archivo(s) listos para subir`}</span>
+            <span style="display:flex;gap:8px"><button class="ptl-btn sec chico" data-p="cgcancel" ${S.carga.subiendo ? "disabled" : ""}>Cancelar</button>
+            <button class="ptl-btn" data-p="cgsubir" ${!ok.length || S.carga.subiendo || prev ? "disabled" : ""}>Subir ${ok.length} archivo(s)</button></span></div>`;
+        return h;
+      }
+      h += `<div class="ptl-caja doc-subir"><div><b>Sube tus facturas y documentos de cada obra</b>
+          <p class="ptl-nota" style="margin:4px 0 0">Puedes subir <b>una carpeta completa</b> (con una subcarpeta por obra, nombrada con el código de la obra o el nombre del cliente): el portal asigna cada archivo a su obra y tú revisas antes de confirmar. PDF, XML, imágenes, Word o Excel, hasta 20 MB cada uno.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${prev ? `<span class="ptl-nota">Vista previa: sólo el franquiciado puede subir.</span>` : `
+            <label class="ptl-btn">📁 Subir carpeta<input type="file" data-docdir="1" webkitdirectory directory multiple hidden></label>
+            <label class="ptl-btn sec">📎 Subir archivos<input type="file" data-docfiles="1" multiple hidden></label>`}</div></div>`;
+      const q = (S.docQ || "").trim().toLowerCase();
+      const porObra = new Map(); docs.forEach(d => { const k = d.obra || "-"; if (!porObra.has(k)) porObra.set(k, []); porObra.get(k).push(d); });
+      const lista = [...obras.map(o => ({ ...o, docs: porObra.get(o.obra) || [] })), ...(porObra.has("-") ? [{ obra: "-", cliente: "Documentos generales", docs: porObra.get("-") }] : [])]
+        .filter(o => (S.docTodas || o.docs.length) && (!q || [o.obra, o.cliente, ...o.docs.map(d => d.nombre + " " + (d.folio || ""))].join(" ").toLowerCase().includes(q)));
+      h += `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 10px"><input class="ptl-buscar" data-docq="1" value="${esc(S.docQ || "")}" placeholder="Buscar obra, cliente, archivo o folio…">
+          <label class="ptl-nota" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="ptl-chk" data-doctodas="1" ${S.docTodas ? "checked" : ""}> Mostrar también obras sin documentos</label>
+          <span class="ptl-nota" style="margin:0 0 0 auto">${docs.length} documento(s)</span></div>`;
+      if (!lista.length) return h + `<div class="ptl-caja"><div class="ptl-vacio"><div class="ico">📂</div>${docs.length ? "Sin resultados." : "Aún no has subido documentos."}</div></div>`;
+      h += lista.map(o => `<div class="ptl-caja doc-obra"><div class="doc-cab"><div><b>${esc(o.cliente || "(sin cliente)")}</b> <span class="d">${o.obra === "-" ? "" : esc(o.obra) + " · " + esc(o.estado || "")}</span></div>
+          <span class="onb-cnt ${o.docs.length ? "ok" : ""}">${o.docs.length} doc.</span>
+          ${prev || o.obra === "-" ? "" : `<label class="ptl-btn sec chico">+ Subir<input type="file" data-docobra="${esc(o.obra)}" multiple hidden></label>`}</div>
+        ${o.docs.length ? `<table class="ptl-tabla"><tbody>${o.docs.map(d => `<tr><td style="width:190px"><span class="ptl-est ${d.tipo === "Nota de crédito" ? "Por-vencer" : "En-revisión"}">${esc(d.tipo)}</span></td>
+          <td><div class="c">${d.folio ? `N° ${esc(d.folio)}` : ""}</div><div class="d" style="word-break:break-all">${esc(d.nombre)}</div></td><td class="t-fe">${fec(d.subido_en)}</td>
+          <td class="n"><button class="ptl-btn sec chico" data-docver="${esc(d.ruta)}">Ver</button> ${prev ? "" : `<button class="ptl-link" style="color:var(--p-rojo)" data-docq-id="${d.id}">Quitar</button>`}</td></tr>`).join("")}</tbody></table>` : ""}</div>`).join("");
+      return h;
+    }
+    async function docSubir(){
+      const C = S.carga, frId = S.docs.franquicia_id, L = C.filas.filter(x => !x.omitir && x.obra);
+      C.subiendo = true; C.hechos = 0; dibujar();
+      const errores = [];
+      for (const x of L) {
+        const ext = (x.nombre.split(".").pop() || "").toLowerCase(), carpeta = x.obra === "-" ? "general" : x.obra.replace(/[^\w\-]+/g, "_");
+        const seguro = x.nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w.\-]+/g, "_").slice(-120);
+        const ruta = `${frId}/${carpeta}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${seguro}`;
+        const up = await S.sb.storage.from("docs-franquiciados").upload(ruta, x.f, { contentType: x.f.type || DOC_EXT[ext], upsert: false });
+        if (up.error) { errores.push(`${x.nombre}: ${up.error.message}`); continue; }
+        const r = await rpc("portal_doc_registrar", { p: { ruta, obra: x.obra === "-" ? "" : x.obra, tipo: x.tipo, folio: x.folio, nombre: x.nombre, bytes: String(x.f.size),
+                                                          carpeta: x.ruta.split("/").slice(0, -1).join("/") } });
+        if (r.error) errores.push(`${x.nombre}: ${r.error.message}`);
+        C.hechos++; const pr = S.cont.querySelector("#cg-prog"); if (pr) pr.textContent = `Subiendo ${C.hechos} de ${L.length}…`;
+      }
+      S.carga = null;
+      S.docMsg = errores.length ? `<b>Subidos ${L.length - errores.length} de ${L.length}.</b> No se pudieron subir:<br>${errores.map(esc).join("<br>")}` : `✓ ${L.length} archivo(s) subidos.`;
+      S.fin = null; await docCargar();
+    }
+    async function docVer(ruta){
+      const w = window.open("", "_blank");
+      const r = await S.sb.storage.from("docs-franquiciados").createSignedUrl(ruta, 300);
+      if (r.error) { if (w) w.close(); return alert("No se pudo abrir el documento: " + r.error.message); }
+      if (w) w.location.href = r.data.signedUrl; else window.location.href = r.data.signedUrl;
+    }
+
     // ---------------- eventos ----------------
     S.cont.onclick = e => {
       const t = e.target;
       const f = t.closest("[data-f]"); if (f) { S.filtro = f.dataset.f; S.tab = "deudas"; return dibujar(); }
-      const tb = t.closest("[data-tab]"); if (tb) { S.tab = tb.dataset.tab; return dibujar(); }
+      const sc = t.closest("[data-sec]"); if (sc) { S.sec = sc.dataset.sec; S.onbMsg = ""; S.docMsg = ""; return dibujar(); }
+      const ff = t.closest("[data-finf]"); if (ff) { S.finF = ff.dataset.finf; return dibujar(); }
+      const fo = t.closest("[data-finobra]"); if (fo) return finVerObra(fo.dataset.finobra);
+      const dv = t.closest("[data-docver]"); if (dv) return docVer(dv.dataset.docver);
+      const dq = t.closest("[data-docq-id]");
+      if (dq) { if (!confirm("¿Quitar este documento?")) return; dq.disabled = true;
+        return rpc("portal_doc_quitar", { p_id: +dq.dataset.docqId }).then(async r => { S.docMsg = r.error ? `<b>No se pudo quitar:</b> ${esc(r.error.message)}` : "✓ Documento quitado."; S.fin = null; await docCargar(); }); }
+      const tb = t.closest("[data-tab]"); if (tb) { S.tab = tb.dataset.tab; S.tabElegida = true; S.onbMsg = ""; return dibujar(); }
+      const oc = t.closest("[data-onbc]");
+      if (oc && !oc.disabled) { oc.disabled = true; return rpc("portal_onb_condicion", { p: { [oc.dataset.onbc]: oc.dataset.v === "true" } }).then(async r => {
+        S.onbMsg = r.error ? `<b>No se pudo guardar:</b> ${esc(r.error.message)}` : ""; await onbCargar(); dibujar(); }); }
+      const ov = t.closest("[data-onbver]"); if (ov) return S.sb.storage.from("onboarding").createSignedUrl(ov.dataset.onbver, 300).then(r => { if (r.data) window.open(r.data.signedUrl, "_blank"); });
+      const oq = t.closest("[data-onbq]");
+      if (oq) { if (!confirm("¿Quitar este archivo? Podrás subirlo de nuevo.")) return; oq.disabled = true;
+        return rpc("portal_onb_quitar", { p_id: +oq.dataset.onbq }).then(async r => { S.onbMsg = r.error ? `<b>No se pudo quitar:</b> ${esc(r.error.message)}` : "✓ Archivo quitado."; await onbCargar(); dibujar(); }); }
       const pg = t.closest("[data-pagar]"); if (pg) return abrirPago([+pg.dataset.pagar]);
       const cm = t.closest("[data-comp]"); if (cm) return verComprobante(cm.dataset.comp);
       const pdf = t.closest("[data-pdf]"); if (pdf) return verPdf(pdf.dataset.pdf);
@@ -15197,6 +15500,8 @@ window.PortalATR = (() => {
         S.cfxMsg = r.error ? `<b>No se pudo:</b> ${esc(r.error.message)}` : "Solicitud retirada: vuelve a quedar pendiente."; await cargar(); S.tab = "cfx"; dibujar(); }); }
       const p = t.closest("[data-p]");
       if (p && p.dataset.p === "act") return cargar();
+      if (p && p.dataset.p === "cgcancel") { S.carga = null; return dibujar(); }
+      if (p && p.dataset.p === "cgsubir") return docSubir();
       if (p && p.dataset.p === "limpiar") { S.sel.clear(); return dibujar(); }
       if (p && p.dataset.p === "pagarsel") return abrirPago([...S.sel]);
       if (p && p.dataset.p === "cfxtodas") { cfxLista().filter(cfxPedible).forEach(r => S.cfxSel.add(r.pago_id)); return dibujar(); }
@@ -15204,10 +15509,19 @@ window.PortalATR = (() => {
       if (p && p.dataset.p === "cfxpdf") return cfxPdf();
     };
     S.cont.oninput = e => {
+      if (e.target.dataset.finq || e.target.dataset.docq) { const k = e.target.dataset.finq ? "finQ" : "docQ", sel = e.target.dataset.finq ? "[data-finq]" : "[data-docq]";
+        S[k] = e.target.value; const pos = e.target.selectionStart; dibujar(); const n = S.cont.querySelector(sel); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
+      if (e.target.dataset.cgf) { S.carga.filas[+e.target.dataset.cgf].folio = e.target.value; return; }
       if (e.target.dataset.qf) { S.qf = e.target.value; const pos = e.target.selectionStart; dibujar(); const n = S.cont.querySelector("[data-qf]"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
     };
     S.cont.onchange = e => {
       const t = e.target;
+      if (t.dataset.onbdoc) return onbSubir(t);
+      if (t.dataset.docdir || t.dataset.docfiles) { const fs = [...t.files]; t.value = ""; return fs.length && docPreparar(fs); }
+      if (t.dataset.docobra) { const fs = [...t.files], ob = t.dataset.docobra; t.value = ""; if (!fs.length) return; docPreparar(fs, ob); return docSubir(); }
+      if (t.dataset.cgo) { const x = S.carga.filas[+t.dataset.cgo]; x.obra = t.value; x.por = ""; return dibujar(); }
+      if (t.dataset.cgt) { S.carga.filas[+t.dataset.cgt].tipo = t.value; return; }
+      if (t.dataset.doctodas) { S.docTodas = t.checked; return dibujar(); }
       if (t.dataset.cfxsel) { t.checked ? S.cfxSel.add(+t.dataset.cfxsel) : S.cfxSel.delete(+t.dataset.cfxsel); return dibujar(); }
       if (t.dataset.sel) { t.checked ? S.sel.add(+t.dataset.sel) : S.sel.delete(+t.dataset.sel); return dibujar(); }
       if (t.dataset.todas) { filtradas().filter(x => PENDIENTE.includes(x.estado)).forEach(x => t.checked ? S.sel.add(x.id) : S.sel.delete(x.id)); return dibujar(); }
