@@ -13748,7 +13748,7 @@ $("esp-xlsx").onclick = () => {
 /* =====================================================================
    v16 · Aviso de versión: si la base es más nueva que esta página, avisa que hay una página más nueva
    ===================================================================== */
-const VERSION_PAGINA = 212;
+const VERSION_PAGINA = 213;
 async function revisarVersion(){
   try {
     const { data } = await db.from("schema_migracion").select("version").order("version", { ascending: false }).limit(1);
@@ -14831,8 +14831,31 @@ window.PortalATR = (() => {
     const rpc = (fn, args) => S.sb.rpc(fn, args);
     const args = () => (S.fr ? { p_franquicia: S.fr } : {});
 
+    // v213 · acceso central: correos de la central que eligen cualquier franquicia (sólo para mirar)
+    async function centralRevisar(){
+      if (o.franquicia || S.central !== undefined) return;
+      const ci = await rpc("portal_central_info", {});
+      S.central = ci.error || !ci.data || !ci.data.central ? null : ci.data;
+      if (S.central && !S.fr && S.central.ultima && S.central.franquicias.some(x => x.franquicia === S.central.ultima)) S.fr = S.central.ultima;
+    }
+    function centralElegir(){
+      const q = (S.centralQ || "").trim().toLowerCase(), L = S.central.franquicias.filter(x => !q || [x.franquicia, x.razon_social, x.ciudad, x.estado].join(" ").toLowerCase().includes(q));
+      S.cont.innerHTML = `<div class="ptl"><div class="ptl-cab"><div><h2>Acceso central</h2><p class="ptl-sub">Elige una franquicia para ver su portal tal como lo ve el franquiciado.</p></div></div>
+        <input class="ptl-buscar" data-centralq="1" value="${esc(S.centralQ || "")}" placeholder="Buscar franquicia, razón social o ciudad…" style="margin-bottom:12px;min-width:320px">
+        <div class="ptl-caja"><table class="ptl-tabla"><tbody>${L.map(x => `<tr><td class="t-con"><div class="c">${esc(x.razon_social || "")}</div><div class="d">${esc(x.franquicia)}${x.ciudad ? " · " + esc(x.ciudad) : ""}</div></td>
+          <td><span class="d">${esc(x.estado || "")}</span></td><td class="n t-btn"><button class="ptl-btn chico" data-centralir="${esc(x.franquicia)}">Ver portal</button></td></tr>`).join("")
+          || `<tr><td><span class="d">Sin resultados.</span></td></tr>`}</tbody></table></div></div>`;
+      const n = S.cont.querySelector("[data-centralq]"); if (n && S.centralQ) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+    }
+    function centralCambiar(fr){
+      S.fr = fr || null; S.sec = ""; S.tab = "deudas"; S.sel.clear(); S.docAb = new Set();
+      if (fr) rpc("portal_central_info", { p_franquicia: fr });
+      return S.fr ? cargar() : centralElegir();
+    }
     async function cargar(){
-      S.cont.innerHTML = `<div class="ptl"><p class="ptl-nota">Cargando tus deudas…</p></div>`;
+      S.cont.innerHTML = `<div class="ptl"><p class="ptl-nota">Cargando…</p></div>`;
+      await centralRevisar();
+      if (S.central && !S.fr) return centralElegir();
       const [s, d, p, f, c, ob] = await Promise.all([rpc("portal_sesion", args()), rpc("portal_deudas", args()), rpc("portal_mis_pagos", args()), rpc("portal_facturas", args()),
                                                  rpc("portal_control_facturas", args()), rpc("portal_onb_datos", args())]);
       S.onb = ob.error || !ob.data ? null : ob.data;                       // sin 201_… el portal funciona igual, sin onboarding
@@ -15377,6 +15400,7 @@ window.PortalATR = (() => {
     S.cont.onclick = e => {
       const t = e.target;
       const f = t.closest("[data-f]"); if (f) { S.filtro = f.dataset.f; S.tab = "deudas"; return dibujar(); }
+      const ci = t.closest("[data-centralir]"); if (ci) return centralCambiar(ci.dataset.centralir);
       const sc = t.closest("[data-sec]"); if (sc) { S.sec = sc.dataset.sec; S.onbMsg = ""; return dibujar(); }
       const ff = t.closest("[data-finf]"); if (ff) { S.finF = ff.dataset.finf; return dibujar(); }
       const fo = t.closest("[data-finobra]"); if (fo) return finVerObra(fo.dataset.finobra);
@@ -15407,6 +15431,7 @@ window.PortalATR = (() => {
       if (p && p.dataset.p === "cfxpdf") return cfxPdf();
     };
     S.cont.oninput = e => {
+      if (e.target.dataset.centralq) { S.centralQ = e.target.value; return centralElegir(); }
       if (e.target.dataset.finq || e.target.dataset.docq) { const k = e.target.dataset.finq ? "finQ" : "docQ", sel = e.target.dataset.finq ? "[data-finq]" : "[data-docq]";
         S[k] = e.target.value; const pos = e.target.selectionStart; dibujar(); const n = S.cont.querySelector(sel); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
       if (e.target.dataset.qf) { S.qf = e.target.value; const pos = e.target.selectionStart; dibujar(); const n = S.cont.querySelector("[data-qf]"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
@@ -15414,6 +15439,7 @@ window.PortalATR = (() => {
     S.cont.onchange = e => {
       const t = e.target;
       if (t.dataset.onbdoc) return onbSubir(t);
+      if (t.dataset.centralfr) return centralCambiar(t.value);
       if (t.dataset.cfxsel) { t.checked ? S.cfxSel.add(+t.dataset.cfxsel) : S.cfxSel.delete(+t.dataset.cfxsel); return dibujar(); }
       if (t.dataset.sel) { t.checked ? S.sel.add(+t.dataset.sel) : S.sel.delete(+t.dataset.sel); return dibujar(); }
       if (t.dataset.todas) { filtradas().filter(x => PENDIENTE.includes(x.estado)).forEach(x => t.checked ? S.sel.add(x.id) : S.sel.delete(x.id)); return dibujar(); }
@@ -15450,6 +15476,7 @@ async function cargarCobz(mod){
   const err = p.error || a.error;
   if (err) { $("cobz-cuerpo").innerHTML = `<div class="cf-aviso rojo">${/does not exist|schema cache|no existe/i.test(err.message) ? "Falta ejecutar 53_portal_franquiciados.sql en Supabase." : esc(err.message)}</div>`; return; }
   COBZ.pagos = p.data || []; COBZ.acc = a.data || [];
+  if (COBZ.mod === "deudas") { const c = await db.rpc("portal_central_lista"); COBZ.central = c.error ? { error: c.error.message } : (c.data || []); }
   COBZ.mod === "revisar" ? cobzDibujarPagos() : cobzDibujarDeudas();
   cobzContador();
 }
@@ -15477,12 +15504,32 @@ function cobzDibujarPagos(){
 }
 
 // ---------------- deudas y accesos ----------------
+// v213 · acceso central al portal: correos de la central que ven el portal de cualquier franquicia (sólo mirar)
+function cobzCentralHTML(){
+  const C = COBZ.central, ed = puedeEditar();
+  if (!C) return "";
+  if (C.error) return `<div class="cf-aviso ${/does not exist|schema cache|function/i.test(C.error) ? "" : "rojo"}" style="margin-bottom:12px">${/does not exist|schema cache|function/i.test(C.error) ? "Para dar <b>acceso central</b> al portal ejecuta 213_portal_acceso_central.sql en Supabase." : esc(C.error)}</div>`;
+  return `<div class="tabla-wrap" style="margin-bottom:14px"><h3>Acceso central al portal <small>ven el portal de todas las franquicias, tal como lo ve cada franquiciado</small></h3>
+    <div style="padding:10px 16px"><p class="nota-g" style="margin:0 0 8px">Entran al <b>Portal de franquiciados</b> con su correo y un código que les llega ahí, y eligen cualquier franquicia. Sólo para mirar: no pueden pagar, informar pagos ni responder el onboarding en nombre del franquiciado.</p>
+    <table class="cp"><thead><tr><th>Correo</th><th>Nombre</th><th>Estado</th><th>Último ingreso</th><th>Última franquicia vista</th><th></th></tr></thead><tbody>
+    ${C.map(c => `<tr><td><b>${esc(c.email)}</b></td><td>${esc(c.nombre || "")}</td><td>${c.activo ? '<span class="pill ok">Activo</span>' : '<span class="pill no">Inactivo</span>'}</td>
+      <td><small>${c.ultimo_acceso ? fecha(String(c.ultimo_acceso).slice(0, 10)) + ` · ${c.n_accesos} ingreso(s)` : "Aún no entra"}</small></td><td><small>${esc(c.ultima_franquicia || "")}</small></td>
+      <td>${ed ? `<button class="btn-acc sec" data-cobzcen="${esc(c.email)}" data-act="${c.activo ? "0" : "1"}">${c.activo ? "Quitar acceso" : "Reactivar"}</button>` : ""}</td></tr>`).join("")
+      || `<tr><td colspan="6" class="cp-vacio">Aún no hay correos con acceso central.</td></tr>`}</tbody></table>
+    ${ed ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><input id="cobz-cen-mail" placeholder="correo@aquituremodelacion.cl" style="width:260px">
+      <input id="cobz-cen-nom" placeholder="Nombre (opcional)" style="width:200px"><button class="btn-acc" id="cobz-cen-add">Dar acceso central</button></div>` : ""}</div></div>`;
+}
+async function cobzCentralGuardar(p){
+  const { error } = await db.rpc("portal_central_guardar", { p });
+  if (error) return toast("⚠ " + esc(errorAmigable(error.message)), 8000);
+  toast(p.activo === false ? "Acceso central quitado." : "Acceso central guardado: ya puede entrar al portal con ese correo."); cargarCobz("deudas");
+}
 function cobzDibujarDeudas(){
   const q = COBZ.q.toLowerCase(), A = COBZ.acc.filter(x => !q || `${x.franquicia} ${x.franquiciado} ${x.email || ""}`.toLowerCase().includes(q))
     .sort((a, b) => Number(b.deuda_vencida) - Number(a.deuda_vencida) || Number(b.deuda) - Number(a.deuda) || String(a.franquicia).localeCompare(b.franquicia));
   const tot = COBZ.acc.reduce((s, x) => s + Number(x.deuda || 0), 0), venc = COBZ.acc.reduce((s, x) => s + Number(x.deuda_vencida || 0), 0);
   const conAcc = COBZ.acc.filter(x => x.email && x.activo).length, sinAccCorreo = COBZ.acc.filter(x => !x.email && /@fr\.aquituremodelacion\.cl$/i.test(x.correo_corporativo || "") && !/renuncia/i.test(x.estado || "")).length;
-  $("cobz-cuerpo").innerHTML = `<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
+  $("cobz-cuerpo").innerHTML = cobzCentralHTML() + `<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
       <div class="kpi"><div class="t">Deuda por pagar</div><div class="v">${$$(tot)}</div><div class="s">${COBZ.acc.filter(x => Number(x.deuda) > 0).length} franquicias con deuda</div></div>
       <div class="kpi"><div class="t">Vencida</div><div class="v" style="color:#a1281f">${$$(venc)}</div><div class="s">${COBZ.acc.filter(x => Number(x.deuda_vencida) > 0).length} franquicias</div></div>
       <div class="kpi"><div class="t">Pagos por revisar</div><div class="v">${COBZ.acc.reduce((s, x) => s + Number(x.en_revision || 0), 0)}</div><div class="s"><a href="#" data-cobzir="revisar">Revisar</a></div></div>
@@ -15544,6 +15591,11 @@ $("vista-cobz").addEventListener("click", async e => {
     if (r.error) { if (w) w.close(); return toast("⚠ " + esc(r.error.message), 8000); } if (w) w.location.href = r.data.signedUrl; return; }
   if (t.dataset.cobzver) { COBZ.fr = t.dataset.cobzver; return irA("cobz", "vista"); }
   if (t.dataset.cobzacc) return cobzAcceso(t.dataset.cobzacc);
+  if (t.id === "cobz-cen-add") { const m = ($("cobz-cen-mail").value || "").trim(); if (!m) return toast("Escribe el correo.");
+    return cobzCentralGuardar({ email: m, nombre: $("cobz-cen-nom").value, activo: true }); }
+  if (t.dataset.cobzcen) { const act = t.dataset.act === "1";
+    if (!act && !confirm(`¿Quitar el acceso central de ${t.dataset.cobzcen}?`)) return;
+    return cobzCentralGuardar({ email: t.dataset.cobzcen, activo: act }); }
   if (t.dataset.cobztodos) { e.preventDefault();
     if (!confirm("¿Dar acceso al portal a todas las franquicias vigentes que tienen correo corporativo @fr.aquituremodelacion.cl?")) return;
     const { data, error } = await db.rpc("portal_dar_acceso_todos"); if (error) return toast("⚠ " + esc(errorAmigable(error.message)), 8000);
