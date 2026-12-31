@@ -267,7 +267,7 @@ window.PortalATR = (() => {
       const [s, d, p, f, c, ob] = await Promise.all([rpc("portal_sesion", args()), rpc("portal_deudas", args()), rpc("portal_mis_pagos", args()), rpc("portal_facturas", args()),
                                                  rpc("portal_control_facturas", args()), rpc("portal_onb_datos", args())]);
       S.onb = ob.error || !ob.data ? null : ob.data;                       // sin 201_… el portal funciona igual, sin onboarding
-      if (!S.sec) S.sec = S.onb && !S.onb.activada ? "onb" : "cob";        // franquicia en onboarding: entra directo a sus documentos
+      if (!S.sec) S.sec = S.onb && !(S.onb.aqui_one ?? S.onb.activada) ? "onb" : "cob";        // franquicia en onboarding: entra directo a sus documentos
       S.cfx = c.error || !c.data || !c.data.habilitado ? null : c.data;   // sólo empresas de ATR (sin 58_… el portal funciona igual)
       const err = s.error || d.error || p.error;
       if (err) {
@@ -298,9 +298,9 @@ window.PortalATR = (() => {
           <p class="ptl-sub">Tu portal de franquiciado: onboarding, cobranza, finanzas de tus obras y documentos.</p>
           <div class="ptl-id"><span>Franquicia <b>${esc(ses.franquicia)}</b></span>${ses.rut ? `<span>RUT <b>${esc(ses.rut)}</b></span>` : ""}${ses.ciudad ? `<span>${esc(ses.ciudad)}</span>` : ""}</div></div>
           <button class="ptl-btn sec chico" data-p="act">Actualizar</button></div>
-        <nav class="ptl-menu">${[S.onb ? ["onb", "📋", "Onboarding", onbPend()] : null, ["cob", "💳", "Cobranza", pend.length], ["fin", "📊", "Finanzas", 0], ["doc", "📁", "Documentos", 0]]
+        <nav class="ptl-menu">${[S.onb && !onbAquiOne() ? ["onb", "📋", "Onboarding", onbPend()] : null, ["cob", "💳", "Cobranza", pend.length], ["fin", "📊", "Finanzas", 0], ["doc", "📁", "Documentos", 0]]
           .filter(Boolean).map(([k, ic, t, n]) => `<button data-sec="${k}" class="${S.sec === k ? "on" : ""}"><span>${ic}</span>${t}${n ? `<small>${n}</small>` : ""}</button>`).join("")}</nav>`;
-      if (S.sec === "onb" && !S.onb) S.sec = "cob";
+      if (S.sec === "onb" && (!S.onb || onbAquiOne())) S.sec = "cob";   // con fecha de activación (Aquí One) no hay menú Onboarding
       if (S.sec !== "cob") { h += S.sec === "onb" ? listaOnb() : S.sec === "fin" ? listaFin() : listaDocs(); S.cont.innerHTML = h + `</div>`; return; }
       h += `
         <div class="ptl-kpis">
@@ -323,6 +323,7 @@ window.PortalATR = (() => {
     // ---------------- v201 · Documentación de onboarding (los documentos quedan «Recibidos» en ATRIUM GO › V°B° Legal) ----------------
     const ONB_SECC = [["Representantes legales", "👤", "Los socios o representantes legales: queremos conocer a las personas detrás de la franquicia."],
                       ["Empresa", "🏢", "Documentos legales de la sociedad."], ["Finanzas y tributario", "📊", "Situación financiera y tributaria."]];
+    const onbAquiOne = () => !!(S.onb && (S.onb.aqui_one ?? S.onb.activada));   // v212: con fecha de activación en AQUÍ ONE no hay Onboarding
     const onbAplican = () => (S.onb ? S.onb.docs : []).filter(d => d.aplica);
     const onbPend = () => onbAplican().filter(d => d.estado !== "Recibido" && d.estado !== "No aplica").length;
     function listaOnb(){
