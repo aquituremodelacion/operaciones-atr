@@ -1432,6 +1432,45 @@
   .ptl-fac tr,.ptl-ob tr{grid-template-columns:1fr auto}.ptl-fac td,.ptl-ob td{grid-column:auto!important;grid-row:auto!important}}
 
 .ptl-cfx-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+/* v214 · hoja de la obra, calendario e impresión */
+.fin-corte{display:flex;gap:8px;align-items:center}
+.hj-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:700px){.hj-grid{grid-template-columns:1fr}}
+.hj-b{border:1px solid var(--p-linea);border-radius:12px;overflow:hidden;background:#fff}
+.hj-bt{background:#fcf8f5;border-bottom:1px solid #f1e6df;padding:8px 12px;font-weight:700;color:var(--p-cafe);font-size:13px}
+.hj-f{display:flex;justify-content:space-between;gap:12px;padding:7px 12px;border-bottom:1px solid #f6eee9;font-size:13px}.hj-f:last-child{border-bottom:0}
+.hj-f span{color:var(--p-gris)}.hj-f b{text-align:right;font-variant-numeric:tabular-nums}
+.hj-mov td .d{max-width:360px}
+.cal-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.cal-cab .d{font-size:12px;color:var(--p-gris)}
+.cal-tot{margin-left:auto;font-size:13px;color:var(--p-gris)}.cal-tot b{color:var(--p-tinta);font-size:15px}
+.cal-sem{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.cal-dc{flex:1;min-width:90px;background:#fff;border:1px solid var(--p-linea);border-radius:12px;padding:8px 10px;text-align:center}
+.cal-dc.con{border-color:var(--p-nar);background:#fff7f0}.cal-dc.hoy{box-shadow:0 0 0 2px var(--p-dur)}.cal-nu{font-size:20px;font-weight:700}.cal-mo{font-size:12px;color:var(--p-gris)}.cal-dc.con .cal-mo{color:var(--p-cafe);font-weight:700}
+.cal-lista{margin-bottom:10px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+@media (max-width:900px){.cal-grid{grid-template-columns:1fr}}
+.cal-dia{background:#fff;border:1px solid var(--p-linea);border-radius:12px;padding:8px;min-height:120px}.cal-dia.fin{background:#fbf8f6}
+.cal-dia.hoy{border-color:var(--p-nar);box-shadow:0 0 0 2px var(--p-dur)}
+.cal-dn{font-size:12px;color:var(--p-gris);text-transform:capitalize;margin-bottom:6px}.cal-dn b{color:var(--p-tinta);font-size:15px;margin-left:2px}
+.cal-it{border-left:3px solid var(--p-azul);background:#f7f9fc;border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:12px}
+.cal-it.ok{border-left-color:var(--p-ok);background:#f4faf4}.cal-it .d{font-size:11px;color:var(--p-gris)}
+.cal-m{font-weight:700;font-size:13px}.cal-c{font-weight:600}.cal-it .ptl-est{margin-top:4px;font-size:10.5px;padding:1px 7px}
+.cal-vacio{color:#cdbdb3;text-align:center;padding-top:20px}
+.ptl-imp{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  body.imp-hoja>*:not(.ptl-imp){display:none!important}
+  body.imp-hoja{background:#fff!important}
+  body.imp-hoja .ptl-imp{display:block;padding:14mm 14mm 18mm;font-size:11px;color:#2a1a12;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .imp-cab{display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--p-cafe);padding-bottom:10px;margin-bottom:8px}
+  .imp-cab img{height:34px}.imp-t{font-size:18px;font-weight:700;color:var(--p-cafe)}.imp-s{font-size:12px;color:#6f625b}
+  .imp-fr{margin-left:auto;text-align:right;font-size:11px;font-weight:600}.imp-fr span{font-weight:400;color:#6f625b}
+  .imp-corte{font-size:10.5px;color:#6f625b;margin-bottom:10px}
+  .ptl-imp .hj-grid{grid-template-columns:1fr 1fr;gap:8px}.ptl-imp .hj-f{padding:4px 10px;font-size:10.5px}.ptl-imp .hj-bt{padding:5px 10px;font-size:11px}
+  .ptl-imp .ptl-caja{overflow:visible!important;border-radius:8px}.ptl-imp .ptl-tabla th{padding:5px 8px;font-size:9.5px}.ptl-imp .ptl-tabla td{padding:5px 8px;font-size:10.5px}
+  .ptl-imp .ptl-tabla tr{break-inside:avoid}.ptl-imp .ptl-tabla thead{display:table-header-group}.ptl-imp .fin-t{margin:12px 0 6px;font-size:12px}
+  .ptl-imp .ptl-est{font-size:9.5px;padding:1px 7px}.ptl-imp .ptl-link{color:inherit;text-decoration:none}
+  .imp-pie{position:fixed;left:14mm;right:14mm;bottom:7mm;display:flex;justify-content:space-between;border-top:1px solid #ead3c6;padding-top:4px;font-size:9px;color:#8f8580}
+}
 /* v210 · menú del portal, finanzas y documentos */
 .ptl-menu{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .ptl-menu button{display:flex;align-items:center;gap:8px;border:1px solid var(--p-linea);background:#fff;border-radius:12px;padding:10px 18px;font:inherit;font-weight:600;color:var(--p-tinta);cursor:pointer}
@@ -1447,8 +1486,7 @@
 .doc-obra .ptl-tabla td{padding:9px 16px}
 .ptl-carga select,.ptl-carga input{font:inherit;font-size:13px;border:1px solid var(--p-linea);border-radius:8px;padding:6px 8px;max-width:280px;background:#fff}
 .ptl-carga select.falta{border-color:var(--p-rojo);background:var(--p-rojof)}
-@media print{body.fin-print>*:not(.fin-imp){display:none!important}.fin-imp{position:static!important;background:none!important;padding:0!important}
-  .fin-imp .ptl-modal{box-shadow:none;width:100%!important}.fin-imp .no-imp{display:none!important}.fin-imp .ptl-caja{overflow:visible!important}}
+
 /* v201 · documentación onboarding */
 .onb-cab{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 18px}
 .onb-cab h3{margin:0;font-size:18px;color:var(--p-cafe)}
@@ -13748,7 +13786,7 @@ $("esp-xlsx").onclick = () => {
 /* =====================================================================
    v16 · Aviso de versión: si la base es más nueva que esta página, avisa que hay una página más nueva
    ===================================================================== */
-const VERSION_PAGINA = 213;
+const VERSION_PAGINA = 214;
 async function revisarVersion(){
   try {
     const { data } = await db.from("schema_migracion").select("version").order("version", { ascending: false }).limit(1);
@@ -14827,7 +14865,7 @@ window.PortalATR = (() => {
   const nuevaClave = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2));
 
   function montar(o){
-    const S = { sb: o.sb, cont: o.cont, fr: o.franquicia || null, ses: null, deudas: [], pagos: [], facturas: [], fpdf: new Map(), obras: null, cfx: null, cfxSec: "Clientes", cfxEst: "pend", cfxSel: new Set(), cfxMsg: "", qf: "", tab: "deudas", sec: "", fin: null, finF: "activas", finQ: "", docs: null, docQ: "", docAb: new Set(), filtro: "pend", sel: new Set(), cargando: false };
+    const S = { sb: o.sb, cont: o.cont, fr: o.franquicia || null, ses: null, deudas: [], pagos: [], facturas: [], fpdf: new Map(), obras: null, cfx: null, cfxSec: "Clientes", cfxEst: "pend", cfxSel: new Set(), cfxMsg: "", qf: "", tab: "deudas", sec: "", fin: null, finF: "activas", finQ: "", finT: "obras", cal: null, calSem: 0, docs: null, docQ: "", docAb: new Set(), filtro: "pend", sel: new Set(), cargando: false };
     const rpc = (fn, args) => S.sb.rpc(fn, args);
     const args = () => (S.fr ? { p_franquicia: S.fr } : {});
 
@@ -14867,7 +14905,7 @@ window.PortalATR = (() => {
           ? "Falta ejecutar 53_portal_franquiciados.sql en Supabase." : esc(err.message)}</div></div>`;
         if (o.alError) o.alError(err); return;
       }
-      S.ses = s.data; S.deudas = d.data || []; S.pagos = p.data || []; S.obras = null; S.fin = null; S.docs = null;
+      S.ses = s.data; S.deudas = d.data || []; S.pagos = p.data || []; S.obras = null; S.fin = null; S.docs = null; S.cal = null;
       S.facturas = f.error ? [] : (f.data || []);           // sin 54_facturas_pdf.sql: el portal funciona igual, sin facturas
       S.fpdf = new Map(S.facturas.filter(x => x.ruta).map(x => [String(x.folio), x.ruta]));
       const vivos = new Set(S.deudas.filter(x => PENDIENTE.includes(x.estado)).map(x => x.id));
@@ -14890,7 +14928,7 @@ window.PortalATR = (() => {
           <p class="ptl-sub">Tu portal de franquiciado: onboarding, cobranza, finanzas de tus obras y documentos.</p>
           <div class="ptl-id"><span>Franquicia <b>${esc(ses.franquicia)}</b></span>${ses.rut ? `<span>RUT <b>${esc(ses.rut)}</b></span>` : ""}${ses.ciudad ? `<span>${esc(ses.ciudad)}</span>` : ""}</div></div>
           <button class="ptl-btn sec chico" data-p="act">Actualizar</button></div>
-        <nav class="ptl-menu">${[S.onb && !onbAquiOne() ? ["onb", "📋", "Onboarding", onbPend()] : null, ["cob", "💳", "Cobranza", pend.length], ["fin", "📊", "Finanzas", 0], ["doc", "📁", "Documentos", 0]]
+        <nav class="ptl-menu">${[S.onb && !onbAquiOne() ? ["onb", "📋", "Onboarding", onbPend()] : null, ["cob", "💳", "Cobranza", pend.length], ["fin", "🏗️", "Obras", 0], ["doc", "📁", "Documentos", 0]]
           .filter(Boolean).map(([k, ic, t, n]) => `<button data-sec="${k}" class="${S.sec === k ? "on" : ""}"><span>${ic}</span>${t}${n ? `<small>${n}</small>` : ""}</button>`).join("")}</nav>`;
       if (S.sec === "onb" && (!S.onb || onbAquiOne())) S.sec = "cob";   // con fecha de activación (Aquí One) no hay menú Onboarding
       if (S.sec !== "cob") { h += S.sec === "onb" ? listaOnb() : S.sec === "fin" ? listaFin() : listaDocs(); S.cont.innerHTML = h + `</div>`; return; }
@@ -15273,93 +15311,145 @@ window.PortalATR = (() => {
       doc.save(`Control de facturas ${S.ses.franquicia} ${hoyISO()}.pdf`);
     }
 
-    // ---------------- v210 · Finanzas (obras, ingresos, egresos y saldo) ----------------
-    const sinSent = t => String(t || "").replace(/ \((egreso|ingreso)\)$/, "");
+    // ---------------- v214 · Obras: corte semanal publicado, movimientos efectivos, calendario de pagos ----------------
+    const sinSent = t => /^Obligaciones/.test(t || "") ? String(t).replace(" (egreso)", " (cargo)").replace(" (ingreso)", " (abono)") : String(t || "").replace(/ \((egreso|ingreso)\)$/, "");
     const mon = v => (Number(v) < 0 ? "-" : "") + clp(Math.abs(Number(v) || 0));
+    const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+    const fLarga = v => { if (!v) return ""; const [a, m, d] = String(v).slice(0, 10).split("-").map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; };
     const FIN_COLS = [[["Pagos del cliente"], "Pagado por clientes"], [["Materiales y proveedores"], "Materiales y proveedores"],
                       [["Royalties", "Comisión pago con tarjeta", "Aquí Club", "Descuentos por obligaciones", "Otros"], "Royalties, comisiones y otros"],
                       [["Transferido a tu franquicia"], "Transferido a ti"]];
     const finVal = (o, ks) => ks.reduce((a, k) => a + Number(((o && o.conceptos) || o || {})[k] || 0), 0);
     async function finCargar(){
       const r = await rpc("portal_fin_resumen", args());
-      S.fin = r.error ? { error: /does not exist|schema cache/i.test(r.error.message) ? "Falta ejecutar 210_portal_finanzas_documentos.sql." : r.error.message } : r.data;
+      S.fin = r.error ? { error: /does not exist|schema cache/i.test(r.error.message) ? "Falta ejecutar 214_portal_corte_semanal.sql." : r.error.message } : r.data;
       if (S.sec === "fin") dibujar();
     }
+    async function calCargar(){
+      const r = await rpc("portal_pagos_calendario", args());
+      S.cal = r.error ? { error: r.error.message } : { lista: r.data || [] };
+      if (S.sec === "fin") dibujar();
+    }
+    const corteTxt = c => c ? `Datos al <b>${fLarga(c.fecha)}</b> · se actualizan una vez por semana, después de la conciliación bancaria.` : "";
     function listaFin(){
-      if (!S.fin) { finCargar(); return `<p class="ptl-nota">Cargando tus obras…</p>`; }
-      if (S.fin.error) return `<div class="ptl-aviso rojo">${esc(S.fin.error)}</div>`;
+      const tabs = `<div class="ptl-tabs"><button data-fint="obras" class="${S.finT !== "cal" ? "on" : ""}">Mis obras</button><button data-fint="cal" class="${S.finT === "cal" ? "on" : ""}">Calendario de pagos</button></div>`;
+      if (S.finT === "cal") return tabs + listaCal();
+      if (!S.fin) { finCargar(); return tabs + `<p class="ptl-nota">Cargando tus obras…</p>`; }
+      if (S.fin.error) return tabs + `<div class="ptl-aviso rojo">${esc(S.fin.error)}</div>`;
+      if (S.fin.sin_corte) return tabs + `<div class="ptl-caja"><div class="ptl-vacio"><div class="ico">🗓️</div>Los datos de tus obras se publican una vez por semana, después de la conciliación bancaria. Aún no hay una publicación.</div></div>`;
       const T = S.fin.totales || {}, v = k => Number(T[k] || 0);
       const cerr = o => ["Cerrada", "Renuncia", "Finalizada"].includes(o.estado);
       const q = (S.finQ || "").trim().toLowerCase();
       const L = (S.fin.obras || []).filter(o => (S.finF === "todas" || (S.finF === "cerradas" ? cerr(o) : !cerr(o)))
                                             && (!q || [o.obra, o.cliente, o.estado].join(" ").toLowerCase().includes(q)));
-      const usadas = FIN_COLS;
       const n = f => (S.fin.obras || []).filter(f).length;
-      let h = `<div class="ptl-kpis">
+      let h = tabs + `<div class="ptl-aviso azul fin-corte">🗓️ ${corteTxt(S.fin.corte)}</div>
+        <div class="ptl-kpis">
           <div class="ptl-kpi"><div class="t">Pagado por tus clientes</div><div class="v">${clp(v("Pagos del cliente"))}</div><div class="s">${n(() => true)} obra(s)</div></div>
           <div class="ptl-kpi"><div class="t">Materiales y proveedores</div><div class="v">${clp(-v("Materiales y proveedores"))}</div><div class="s">Pagado desde las obras</div></div>
           <div class="ptl-kpi"><div class="t">Transferido a tu franquicia</div><div class="v">${clp(-v("Transferido a tu franquicia"))}</div><div class="s">Royalties, comisiones y otros: ${clp(-(v("Royalties") + v("Comisión pago con tarjeta") + v("Aquí Club") + v("Descuentos por obligaciones") + v("Otros")))}</div></div>
-          <div class="ptl-kpi total"><div class="t">Saldo en tus obras</div><div class="v">${mon(S.fin.saldo)}</div><div class="s">${Number(S.fin.por_confirmar) ? `${mon(S.fin.por_confirmar)} por confirmar en banco` : "Todo confirmado en banco"}</div></div>
+          <div class="ptl-kpi total"><div class="t">Saldo en tus obras</div><div class="v">${mon(S.fin.saldo)}</div><div class="s">Pagos efectivos</div></div>
         </div>
         <div class="ptl-filtros" style="align-items:center;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
           <div class="onb-seg">${[["activas", `Activas (${n(o => !cerr(o))})`], ["cerradas", `Cerradas (${n(cerr)})`], ["todas", "Todas"]].map(([k, t]) => `<button data-finf="${k}" class="${S.finF === k ? "on" : ""}">${t}</button>`).join("")}</div>
           <input class="ptl-buscar" data-finq="1" value="${esc(S.finQ || "")}" placeholder="Buscar obra o cliente…"></div>`;
       if (!L.length) return h + `<div class="ptl-caja"><div class="ptl-vacio"><div class="ico">—</div>No hay obras en esta vista.</div></div>`;
       h += `<div class="ptl-caja" style="overflow:auto"><table class="ptl-tabla ptl-fin"><thead><tr><th>Obra</th><th class="n">Contrato</th>
-        ${usadas.map(([, t]) => `<th class="n">${t}</th>`).join("")}<th class="n">Saldo en obra</th><th></th></tr></thead><tbody>
+        ${FIN_COLS.map(([, t]) => `<th class="n">${t}</th>`).join("")}<th class="n">Saldo en obra</th><th></th></tr></thead><tbody>
         ${L.map(o => `<tr><td class="t-con"><div class="c">${esc(o.cliente || "(sin cliente)")}</div><div class="d">${esc(o.obra)} · ${esc(o.estado || "")}${o.avance_pct != null ? ` · ${Math.round(100 * o.avance_pct)}%` : ""}</div></td>
           <td class="n">${o.contrato == null ? "" : clp(o.contrato)}</td>
-          ${usadas.map(([k]) => { const x = finVal(o, k); return `<td class="n">${x ? mon(x) : `<span class="d">—</span>`}</td>`; }).join("")}
-          <td class="n t-mon"><b>${mon(o.saldo)}</b>${Number(o.por_confirmar) ? `<div class="d">${mon(o.por_confirmar)} por confirmar</div>` : ""}</td>
+          ${FIN_COLS.map(([k]) => { const x = finVal(o, k); return `<td class="n">${x ? mon(x) : `<span class="d">—</span>`}</td>`; }).join("")}
+          <td class="n t-mon"><b>${mon(o.saldo)}</b></td>
           <td class="n t-btn"><button class="ptl-btn sec chico" data-finobra="${esc(o.obra)}">Ver hoja</button></td></tr>`).join("")}</tbody>
         <tfoot><tr><td><b>Total (${L.length})</b></td><td class="n"><b>${clp(L.reduce((a, o) => a + Number(o.contrato || 0), 0))}</b></td>
-          ${usadas.map(([k]) => `<td class="n"><b>${mon(L.reduce((a, o) => a + finVal(o, k), 0))}</b></td>`).join("")}
+          ${FIN_COLS.map(([k]) => `<td class="n"><b>${mon(L.reduce((a, o) => a + finVal(o, k), 0))}</b></td>`).join("")}
           <td class="n"><b>${mon(L.reduce((a, o) => a + Number(o.saldo || 0), 0))}</b></td><td></td></tr></tfoot></table></div>
-        <p class="ptl-nota">Montos confirmados en banco (los egresos van en negativo). Saldo en obra = lo pagado por el cliente menos lo ya pagado o transferido desde la obra.</p>`;
+        <p class="ptl-nota">Sólo pagos efectivos: confirmados en la cartola del banco o aplicados (descuentos sin movimiento bancario). Los egresos van en negativo.</p>`;
       return h;
+    }
+    // calendario: semana de lunes a domingo con los pagos de las solicitudes enviadas a Contabilidad
+    const lunes = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+    const iso = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+    function listaCal(){
+      if (!S.cal) { calCargar(); return `<p class="ptl-nota">Cargando el calendario…</p>`; }
+      if (S.cal.error) return `<div class="ptl-aviso rojo">${/does not exist|schema cache|function/i.test(S.cal.error) ? "Falta ejecutar 214_portal_corte_semanal.sql." : esc(S.cal.error)}</div>`;
+      const ini = lunes(new Date()); ini.setDate(ini.getDate() + 7 * (S.calSem || 0));
+      const dias = [...Array(7)].map((_, i) => { const d = new Date(ini); d.setDate(d.getDate() + i); return iso(d); });
+      const sem = S.cal.lista.filter(x => dias.includes(String(x.fecha).slice(0, 10)));
+      const tot = sem.reduce((a, x) => a + Number(x.monto || 0), 0), hoy = iso(new Date());
+      const et = S.calSem ? (S.calSem > 0 ? (S.calSem === 1 ? "Próxima semana" : `En ${S.calSem} semanas`) : (S.calSem === -1 ? "Semana pasada" : `Hace ${-S.calSem} semanas`)) : "Esta semana";
+      const est = x => `<span class="ptl-est ${x.pagado ? "Pagada" : "En-revisión"}">${x.pagado ? "Pagado" : String(x.fecha).slice(0, 10) < hoy ? "En proceso de pago" : "Programado"}</span>`;
+      const porDia = dias.map((d, i) => ({ d, i, L: sem.filter(x => String(x.fecha).slice(0, 10) === d) }));
+      return `<div class="cal-cab"><button class="ptl-btn sec chico" data-calsem="-1">‹ Anterior</button>
+          <div><b>${et}</b><div class="d">${fLarga(dias[0])} al ${fLarga(dias[6])}</div></div>
+          <button class="ptl-btn sec chico" data-calsem="1">Siguiente ›</button>${S.calSem ? `<button class="ptl-link" data-calsem="0">Volver a esta semana</button>` : ""}
+          <span class="cal-tot">${sem.length} pago(s) · <b>${clp(tot)}</b></span></div>
+        <div class="cal-sem">${porDia.filter(x => x.i < 5 || x.L.length).map(x => `<div class="cal-dc ${x.d === hoy ? "hoy" : ""} ${x.L.length ? "con" : ""}"><div class="cal-dn">${DIAS[(x.i + 1) % 7]}</div>
+          <div class="cal-nu">${Number(x.d.slice(8))}</div><div class="cal-mo">${x.L.length ? clp(x.L.reduce((a, y) => a + Number(y.monto || 0), 0)) : "—"}</div></div>`).join("")}</div>
+        ${porDia.filter(x => x.L.length).map(x => `<div class="ptl-caja cal-lista"><div class="doc-cab" style="cursor:default"><div><b>${(d => d[0].toUpperCase() + d.slice(1))(DIAS[(x.i + 1) % 7])} ${fLarga(x.d)}</b></div>
+            <span class="d">${x.L.length} pago(s) · <b>${clp(x.L.reduce((a, y) => a + Number(y.monto || 0), 0))}</b></span></div>
+          <table class="ptl-tabla"><thead><tr><th>Obra</th><th>Concepto</th><th>Pagado a</th><th>N° factura</th><th class="n">Monto</th><th>Estado</th></tr></thead><tbody>
+          ${x.L.map(y => `<tr><td><div class="c">${esc(y.cliente || "")}</div><div class="d">${esc(y.obra || "")}</div></td><td>${esc(y.concepto)}</td><td>${esc(y.pagado_a || "")}</td>
+            <td>${esc(y.factura || "")}</td><td class="n"><b>${clp(y.monto)}</b></td><td>${est(y)}</td></tr>`).join("")}</tbody></table></div>`).join("")
+          || `<div class="ptl-caja"><div class="ptl-vacio"><div class="ico">🗓️</div>No hay pagos en esta semana.</div></div>`}
+        <p class="ptl-nota">Los pagos de tus obras (a proveedores y transferencias a tu franquicia) que van en las solicitudes de pago enviadas a Contabilidad, en su fecha de pago. «Pagado» cuando Contabilidad ya lo pagó.</p>`;
     }
     async function finVerObra(cod){
       const r = await rpc("portal_fin_obra", Object.assign({ p_obra: cod }, args()));
       if (r.error || !r.data) return alert("No se pudo abrir la hoja de la obra" + (r.error ? ": " + r.error.message : "."));
-      const d = r.data, e = d.enc || {}, total = Number(e.monto_total_contrato) || 0;
-      const fila = (t, v) => v == null || v === "" ? "" : `<div><span>${t}</span><b>${v}</b></div>`;
+      const d = r.data, e = d.enc || {};
+      const fila = (t, v) => v == null || v === "" ? "" : `<div class="hj-f"><span>${t}</span><b>${v}</b></div>`;
       const pct = x => x == null ? "" : Math.round(100 * Number(x)) + "%";
-      const orden = ["Pago cliente (ingreso)", "Royalty canal (egreso)", "Royalty marketing (egreso)", "Comisión Getnet (egreso)", "Pago proveedores (egreso)", "Aquí Club (egreso)", "Transferencia franquiciado (egreso)"];
+      const bloque = (t, ic, filas) => filas.trim() ? `<div class="hj-b"><div class="hj-bt">${ic} ${t}</div>${filas}</div>` : "";
+      const orden = ["Pago cliente (ingreso)", "Royalty canal (egreso)", "Royalty marketing (egreso)", "Comisión Getnet (egreso)", "Pago proveedores (egreso)", "Aquí Club (egreso)", "Obligaciones franquiciado (egreso)", "Obligaciones franquiciado (ingreso)", "Transferencia franquiciado (egreso)"];
       const res = [...(d.resumen || [])].sort((a, b) => ((orden.indexOf(a.item) + 1) || 99) - ((orden.indexOf(b.item) + 1) || 99));
-      const sum = k => res.reduce((a, x) => a + Number(x[k] || 0), 0);
-      const est = m => m.estado === "Pagado" ? `<span class="ptl-est Pagada">Pagado${m.fecha_pagado ? " " + fec(m.fecha_pagado) : ""}</span>`
-                     : m.estado === "Aplicado" ? `<span class="ptl-est Aceptado">Aplicado</span>` : `<span class="ptl-est Por-vencer">Pendiente</span>`;
-      const fondo = document.createElement("div"); fondo.className = "ptl ptl-fondo fin-imp";
-      fondo.innerHTML = `<div class="ptl-modal" style="width:min(980px,100%)"><div class="mc"><h3>${esc(e.cliente || "")} <span class="d" style="font-weight:400;color:var(--p-gris)">· ${esc(e.obra || cod)}</span></h3>
-          <div class="no-imp" style="display:flex;gap:8px;align-items:center"><button class="ptl-btn sec chico" data-imp="1">Imprimir / PDF</button><button class="mx" aria-label="Cerrar">×</button></div></div>
-        <div class="mb">
-          <div class="ptl-cuenta ptl-hoja">${fila("Cliente", esc(e.cliente || ""))}${fila("RUT cliente", esc(e.rut_cliente || ""))}${fila("Representante legal", esc(e.rrll || ""))}
-            ${fila("Canal", esc(e.canal || ""))}${fila("Royalty canal", pct(e.royalty_canal_pct))}${fila("Royalty marketing", pct(e.royalty_marketing_pct))}
-            ${fila("Estado", esc(e.estado || ""))}${fila("Avance", pct(e.avance_pct))}${fila("Fecha contrato", e.fecha_contrato ? fec(e.fecha_contrato) : "")}
-            ${fila("Inicio / término", [e.fecha_inicio, e.fecha_termino].filter(Boolean).map(fec).join(" → "))}
-            ${fila("Contrato neto", e.monto_neto_contrato == null ? "" : clp(e.monto_neto_contrato))}${fila("Contrato total (IVA incl.)", total ? clp(total) : "")}</div>
-          <p class="fin-t">Resumen financiero</p>
-          <div class="ptl-caja"><table class="ptl-tabla"><thead><tr><th>Concepto</th><th class="n">Registrado</th><th class="n">Pagado</th><th class="n">Pendiente</th></tr></thead><tbody>
-            ${res.map(x => `<tr><td>${esc(sinSent(x.item))}</td><td class="n">${mon(x.documentado)}</td><td class="n">${mon(x.pagado)}</td><td class="n">${Number(x.pendiente) ? mon(x.pendiente) : "—"}</td></tr>`).join("")
-              || `<tr><td colspan="4"><span class="d">Sin movimientos.</span></td></tr>`}</tbody>
-            <tfoot><tr><td><b>Saldo de la obra</b></td><td class="n"><b>${mon(sum("documentado"))}</b></td><td class="n"><b>${mon(sum("pagado"))}</b></td><td class="n"><b>${mon(sum("pendiente"))}</b></td></tr></tfoot></table></div>
-          ${(d.oc || []).length ? `<p class="fin-t">Compra de materiales</p>
-          <div class="ptl-caja" style="overflow:auto"><table class="ptl-tabla"><thead><tr><th>N° OC</th><th>Proveedor</th><th>Estado</th><th class="n">Monto OC</th><th>Facturas</th><th class="n">Pagado</th><th class="n">Por facturar</th></tr></thead><tbody>
-            ${d.oc.map(x => `<tr><td><b>${esc(x.numero_oc || "")}</b></td><td>${esc(x.proveedor || "")}</td><td><span class="d">${esc(x.estado || "")}</span></td><td class="n">${clp(x.monto_oc)}</td>
-              <td>${esc(x.facturas || "")}</td><td class="n">${clp(x.pagado)}</td><td class="n">${Number(x.por_facturar) ? clp(x.por_facturar) : "—"}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      const saldo = res.reduce((a, x) => a + Number(x.monto || 0), 0);
+      const est = m => m.estado === "Pagado" ? `<span class="ptl-est Pagada">Pagado${m.fecha_pagado ? " " + fec(m.fecha_pagado) : ""}</span>` : `<span class="ptl-est Aceptado">Aplicado</span>`;
+      const fondo = document.createElement("div"); fondo.className = "ptl ptl-fondo";
+      const cuerpo = `
+          <div class="hj-grid">
+            ${bloque("Cliente", "👤", fila("Nombre", esc(e.cliente || "")) + fila("RUT", esc(e.rut_cliente || "")) + fila("Representante legal", esc(e.rrll || "")))}
+            ${bloque("Contrato", "📄", fila("Fecha de contrato", e.fecha_contrato ? fec(e.fecha_contrato) : "") + fila("Monto neto", e.monto_neto_contrato == null ? "" : clp(e.monto_neto_contrato)) + fila("Monto total (IVA incluido)", e.monto_total_contrato == null ? "" : clp(e.monto_total_contrato)))}
+            ${bloque("Avance de la obra", "🏗️", fila("Estado", esc(e.estado || "")) + fila("Avance", pct(e.avance_pct)) + fila("Fecha de inicio", e.fecha_inicio ? fec(e.fecha_inicio) : "") + fila("Fecha de término", e.fecha_termino ? fec(e.fecha_termino) : ""))}
+            ${bloque("Canal y royalties", "🤝", fila("Canal", esc(e.canal || "")) + fila("Royalty canal", pct(e.royalty_canal_pct)) + fila("Royalty marketing", pct(e.royalty_marketing_pct)))}
+          </div>
+          <p class="fin-t">Resumen de la obra</p>
+          <div class="ptl-caja"><table class="ptl-tabla"><thead><tr><th>Concepto</th><th class="n">Monto</th></tr></thead><tbody>
+            ${res.map(x => `<tr><td>${esc(sinSent(x.item))}</td><td class="n">${mon(x.monto)}</td></tr>`).join("") || `<tr><td colspan="2"><span class="d">Sin movimientos.</span></td></tr>`}</tbody>
+            <tfoot><tr><td><b>Saldo de la obra</b></td><td class="n"><b>${mon(saldo)}</b></td></tr></tfoot></table></div>
           <p class="fin-t">Movimientos de la obra · ${(d.mov || []).length}</p>
-          <div class="ptl-caja" style="overflow:auto"><table class="ptl-tabla"><thead><tr><th>Fecha</th><th>Concepto</th><th class="n">Monto</th><th>Estado</th><th>Medio de pago</th><th>N° factura</th><th>Proveedor</th></tr></thead><tbody>
-            ${(d.mov || []).map(m => `<tr><td class="t-fe">${fec(m.fecha)}</td><td>${esc(sinSent(m.item))}</td><td class="n">${mon(m.monto)}</td><td>${est(m)}</td>
+          <div class="ptl-caja" style="overflow:auto"><table class="ptl-tabla hj-mov"><thead><tr><th>Fecha</th><th>Concepto</th><th class="n">Monto</th><th>Estado</th><th>Medio de pago</th><th>N° factura</th><th>Proveedor</th></tr></thead><tbody>
+            ${(d.mov || []).map(m => `<tr><td class="t-fe">${fec(m.fecha)}</td><td>${esc(sinSent(m.item))}${m.detalle ? `<div class="d">${esc(m.detalle)}</div>` : ""}</td><td class="n">${mon(m.monto)}</td><td>${est(m)}</td>
               <td><span class="d">${esc(m.medio_pago || "")}</span></td><td>${m.factura ? (/^Pago cliente/.test(m.item || "") ? esc(m.factura) : folios(m.factura)) : ""}</td><td><span class="d">${esc(m.proveedor || "")}</span></td></tr>`).join("")
               || `<tr><td colspan="7"><span class="d">Sin movimientos.</span></td></tr>`}</tbody></table></div>
-          ${(d.docs || []).length ? `<p class="fin-t">Facturas de esta obra · ${d.docs.length}</p><div class="ptl-caja">${docFilas(d.docs)}</div>` : ""}
-          <p class="ptl-nota">Pagado = confirmado en la cartola del banco. Aplicado = descuento o cargo registrado sin movimiento bancario.</p></div></div>`;
+          <p class="ptl-nota">Pagado = confirmado en la cartola del banco. Aplicado = descuento o cargo registrado sin movimiento bancario.</p>`;
+      fondo.innerHTML = `<div class="ptl-modal" style="width:min(980px,100%)"><div class="mc"><h3>${esc(e.cliente || "")} <span class="d" style="font-weight:400;color:var(--p-gris)">· ${esc(e.obra || cod)}</span></h3>
+          <div style="display:flex;gap:8px;align-items:center"><button class="ptl-btn sec chico" data-imp="1">Imprimir / PDF</button><button class="mx" aria-label="Cerrar">×</button></div></div>
+        <div class="mb"><div class="ptl-aviso azul fin-corte">🗓️ ${corteTxt(d.corte)}</div>${cuerpo}</div></div>`;
       document.body.appendChild(fondo);
       fondo.addEventListener("click", ev => {
         if (ev.target === fondo || ev.target.closest(".mx")) return fondo.remove();
-        if (ev.target.closest("[data-imp]")) { document.body.classList.add("fin-print"); window.print(); return setTimeout(() => document.body.classList.remove("fin-print"), 500); }
+        if (ev.target.closest("[data-imp]")) return finImprimir(e, d, cuerpo);
         const b = ev.target.closest("[data-pdf]"); if (b) return verPdf(b.dataset.pdf);
       });
+    }
+    // impresión propia: sin la dirección ni los datos del navegador, con encabezado y pie del documento
+    function finImprimir(e, d, cuerpo){
+      const ahora = new Date(), hh = String(ahora.getHours()).padStart(2, "0"), mm = String(ahora.getMinutes()).padStart(2, "0");
+      const impreso = `Impreso el ${DIAS[ahora.getDay()]} ${ahora.getDate()} de ${MESES[ahora.getMonth()]} de ${ahora.getFullYear()} a las ${hh}:${mm} h`;
+      const logo = (document.querySelector(".barra img") || {}).src || "";
+      document.querySelectorAll(".ptl-imp").forEach(x => x.remove());
+      const div = document.createElement("div"); div.className = "ptl ptl-imp";
+      div.innerHTML = `<div class="imp-cab">${logo ? `<img src="${logo}" alt="AQUÍ Tu Remodelación">` : ""}<div><div class="imp-t">Hoja de la obra</div>
+          <div class="imp-s">${esc(e.cliente || "")} · ${esc(e.obra || "")}</div></div><div class="imp-fr">${esc((S.ses || {}).razon_social || "")}<br><span>Franquicia ${esc((S.ses || {}).franquicia || "")}</span></div></div>
+        <div class="imp-corte">Datos al ${fLarga((d.corte || {}).fecha)} · se actualizan una vez por semana, después de la conciliación bancaria.</div>
+        ${cuerpo}
+        <div class="imp-pie"><span>AQUÍ Tu Remodelación · Portal de franquiciados</span><span>${impreso}</span></div>`;
+      document.body.appendChild(div);
+      const t = document.title; document.title = `Hoja de la obra - ${e.cliente || e.obra || ""}`;
+      document.body.classList.add("imp-hoja");
+      setTimeout(() => { window.print(); setTimeout(() => { document.body.classList.remove("imp-hoja"); div.remove(); document.title = t; }, 400); }, 60);
     }
 
     // ---------------- v211 · Documentos: facturas de Atrium ordenadas en carpetas por cliente (sólo lectura) ----------------
@@ -15403,6 +15493,8 @@ window.PortalATR = (() => {
       const ci = t.closest("[data-centralir]"); if (ci) return centralCambiar(ci.dataset.centralir);
       const sc = t.closest("[data-sec]"); if (sc) { S.sec = sc.dataset.sec; S.onbMsg = ""; return dibujar(); }
       const ff = t.closest("[data-finf]"); if (ff) { S.finF = ff.dataset.finf; return dibujar(); }
+      const ft = t.closest("[data-fint]"); if (ft) { S.finT = ft.dataset.fint; return dibujar(); }
+      const cs2 = t.closest("[data-calsem]"); if (cs2) { const v = +cs2.dataset.calsem; S.calSem = v === 0 ? 0 : (S.calSem || 0) + v; return dibujar(); }
       const fo = t.closest("[data-finobra]"); if (fo) return finVerObra(fo.dataset.finobra);
       const da = t.closest("[data-docab]"); if (da) { const k = da.dataset.docab; S.docAb.has(k) ? S.docAb.delete(k) : S.docAb.add(k); return dibujar(); }
       const tb = t.closest("[data-tab]"); if (tb) { S.tab = tb.dataset.tab; S.tabElegida = true; S.onbMsg = ""; return dibujar(); }
@@ -15476,7 +15568,8 @@ async function cargarCobz(mod){
   const err = p.error || a.error;
   if (err) { $("cobz-cuerpo").innerHTML = `<div class="cf-aviso rojo">${/does not exist|schema cache|no existe/i.test(err.message) ? "Falta ejecutar 53_portal_franquiciados.sql en Supabase." : esc(err.message)}</div>`; return; }
   COBZ.pagos = p.data || []; COBZ.acc = a.data || [];
-  if (COBZ.mod === "deudas") { const c = await db.rpc("portal_central_lista"); COBZ.central = c.error ? { error: c.error.message } : (c.data || []); }
+  if (COBZ.mod === "deudas") { const [c, k] = await Promise.all([db.rpc("portal_central_lista"), db.rpc("portal_corte_info")]);
+    COBZ.central = c.error ? { error: c.error.message } : (c.data || []); COBZ.cortes = k.error ? { error: k.error.message } : (k.data || []); }
   COBZ.mod === "revisar" ? cobzDibujarPagos() : cobzDibujarDeudas();
   cobzContador();
 }
@@ -15504,6 +15597,20 @@ function cobzDibujarPagos(){
 }
 
 // ---------------- deudas y accesos ----------------
+// v214 · corte semanal: los datos de obras del portal se publican después de la conciliación
+function cobzCorteHTML(){
+  const K = COBZ.cortes, ed = puedeEditar();
+  if (!K) return "";
+  if (K.error) return /does not exist|schema cache|function/i.test(K.error) ? `<div class="cf-aviso" style="margin-bottom:12px">Para publicar los datos de obras del portal ejecuta 214_portal_corte_semanal.sql en Supabase.</div>` : "";
+  const u = K[0], dias = u ? Math.floor((Date.now() - new Date(u.publicado_en)) / 864e5) : null;
+  return `<div class="tabla-wrap" style="margin-bottom:14px"><h3>Datos de obras en el portal <small>se publican una vez por semana, después de conciliar</small></h3>
+    <div style="padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:280px">${u ? `Último corte publicado: <b>datos al ${fecha(u.fecha_datos)}</b> · ${esc(String(u.publicado_por || "").split("@")[0])} · ${fecha(String(u.publicado_en).slice(0, 10))}
+        ${dias > 7 ? ` <span class="pill parcial">hace ${dias} días</span>` : ""}<br><small>${u.n_obras} obras de ${u.n_franquicias} franquicias. Los franquiciados ven esta foto en Portal › Obras (Cobranza y Documentos van en vivo).</small>`
+        : `<b>Aún no hay un corte publicado</b>: los franquiciados no ven datos de obras hasta que publiques el primero.`}
+        ${K.length > 1 ? `<br><small>Anteriores: ${K.slice(1).map(k => `al ${fecha(k.fecha_datos)}`).join(" · ")}</small>` : ""}</div>
+      ${ed ? `<button class="btn-acc" id="cobz-corte">Publicar corte con los datos de hoy</button>` : ""}</div></div>`;
+}
 // v213 · acceso central al portal: correos de la central que ven el portal de cualquier franquicia (sólo mirar)
 function cobzCentralHTML(){
   const C = COBZ.central, ed = puedeEditar();
@@ -15529,7 +15636,7 @@ function cobzDibujarDeudas(){
     .sort((a, b) => Number(b.deuda_vencida) - Number(a.deuda_vencida) || Number(b.deuda) - Number(a.deuda) || String(a.franquicia).localeCompare(b.franquicia));
   const tot = COBZ.acc.reduce((s, x) => s + Number(x.deuda || 0), 0), venc = COBZ.acc.reduce((s, x) => s + Number(x.deuda_vencida || 0), 0);
   const conAcc = COBZ.acc.filter(x => x.email && x.activo).length, sinAccCorreo = COBZ.acc.filter(x => !x.email && /@fr\.aquituremodelacion\.cl$/i.test(x.correo_corporativo || "") && !/renuncia/i.test(x.estado || "")).length;
-  $("cobz-cuerpo").innerHTML = cobzCentralHTML() + `<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
+  $("cobz-cuerpo").innerHTML = cobzCorteHTML() + cobzCentralHTML() + `<div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
       <div class="kpi"><div class="t">Deuda por pagar</div><div class="v">${$$(tot)}</div><div class="s">${COBZ.acc.filter(x => Number(x.deuda) > 0).length} franquicias con deuda</div></div>
       <div class="kpi"><div class="t">Vencida</div><div class="v" style="color:#a1281f">${$$(venc)}</div><div class="s">${COBZ.acc.filter(x => Number(x.deuda_vencida) > 0).length} franquicias</div></div>
       <div class="kpi"><div class="t">Pagos por revisar</div><div class="v">${COBZ.acc.reduce((s, x) => s + Number(x.en_revision || 0), 0)}</div><div class="s"><a href="#" data-cobzir="revisar">Revisar</a></div></div>
@@ -15591,6 +15698,12 @@ $("vista-cobz").addEventListener("click", async e => {
     if (r.error) { if (w) w.close(); return toast("⚠ " + esc(r.error.message), 8000); } if (w) w.location.href = r.data.signedUrl; return; }
   if (t.dataset.cobzver) { COBZ.fr = t.dataset.cobzver; return irA("cobz", "vista"); }
   if (t.dataset.cobzacc) return cobzAcceso(t.dataset.cobzacc);
+  if (t.id === "cobz-corte") {
+    if (!confirm("¿Publicar el corte? Los franquiciados verán en Portal › Obras los datos de hoy (pagos conciliados y aplicados). Hazlo después de terminar la conciliación de la semana.")) return;
+    t.disabled = true; t.textContent = "Publicando…";
+    const { data, error } = await db.rpc("portal_corte_publicar", { p: {} });
+    if (error) { t.disabled = false; t.textContent = "Publicar corte con los datos de hoy"; return toast("⚠ " + esc(errorAmigable(error.message)), 9000); }
+    toast(`✓ Corte publicado: ${data.obras} obras de ${data.franquicias} franquicias.`, 7000); return cargarCobz("deudas"); }
   if (t.id === "cobz-cen-add") { const m = ($("cobz-cen-mail").value || "").trim(); if (!m) return toast("Escribe el correo.");
     return cobzCentralGuardar({ email: m, nombre: $("cobz-cen-nom").value, activo: true }); }
   if (t.dataset.cobzcen) { const act = t.dataset.act === "1";
