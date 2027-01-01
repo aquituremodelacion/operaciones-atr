@@ -786,7 +786,7 @@ window.PortalATR = (() => {
           <td class="n">${o.contrato == null ? "" : clp(o.contrato)}</td>
           ${FIN_COLS.map(([k]) => { const x = finVal(o, k); return `<td class="n">${x ? mon(x) : `<span class="d">—</span>`}</td>`; }).join("")}
           <td class="n t-mon"><b>${mon(o.saldo)}</b></td>
-          <td class="n t-btn"><button class="ptl-btn sec chico" data-finobra="${esc(o.obra)}">Ver hoja</button></td></tr>`).join("")}</tbody>
+          <td class="n t-btn"><button class="ptl-btn sec chico" data-finobra="${esc(o.obra)}">Ver resumen</button></td></tr>`).join("")}</tbody>
         <tfoot><tr><td><b>Total (${L.length})</b></td><td class="n"><b>${clp(L.reduce((a, o) => a + Number(o.contrato || 0), 0))}</b></td>
           ${FIN_COLS.map(([k]) => `<td class="n"><b>${mon(L.reduce((a, o) => a + finVal(o, k), 0))}</b></td>`).join("")}
           <td class="n"><b>${mon(L.reduce((a, o) => a + Number(o.saldo || 0), 0))}</b></td><td></td></tr></tfoot></table></div>
@@ -822,24 +822,24 @@ window.PortalATR = (() => {
     }
     async function finVerObra(cod){
       const r = await rpc("portal_fin_obra", Object.assign({ p_obra: cod }, args()));
-      if (r.error || !r.data) return alert("No se pudo abrir la hoja de la obra" + (r.error ? ": " + r.error.message : "."));
+      if (r.error || !r.data) return alert("No se pudo abrir el resumen de la obra" + (r.error ? ": " + r.error.message : "."));
       const d = r.data, e = d.enc || {};
-      const fila = (t, v) => v == null || v === "" ? "" : `<div class="hj-kv"><span>${t}</span><b>${v}</b></div>`;
+      const fila = (t, v) => v == null || v === "" ? "" : `<div class="hj-f"><span>${t}</span><b>${v}</b></div>`;
       const pct = x => x == null ? "" : Math.round(100 * Number(x)) + "%";
-      const bloque = (t, ic, filas) => `<div class="hj-col"><div class="hj-ct">${t}</div>${filas || `<div class="hj-kv"><span>—</span></div>`}</div>`;
+      const bloque = (t, ic, filas) => `<div class="hj-b"><div class="hj-bt">${t}</div>${filas || `<div class="hj-f"><span>—</span></div>`}</div>`;
       const orden = ["Pago cliente (ingreso)", "Royalty canal (egreso)", "Royalty marketing (egreso)", "Comisión Getnet (egreso)", "Pago proveedores (egreso)", "Aquí Club (egreso)", "Obligaciones franquiciado (egreso)", "Obligaciones franquiciado (ingreso)", "Transferencia franquiciado (egreso)"];
       const res = [...(d.resumen || [])].sort((a, b) => ((orden.indexOf(a.item) + 1) || 99) - ((orden.indexOf(b.item) + 1) || 99));
       const saldo = res.reduce((a, x) => a + Number(x.monto || 0), 0);
       const est = m => m.estado === "Pagado" ? `<span class="ptl-est Pagada">Pagado${m.fecha_pagado ? " " + fec(m.fecha_pagado) : ""}</span>` : `<span class="ptl-est Aceptado">Aplicado</span>`;
       const fondo = document.createElement("div"); fondo.className = "ptl ptl-fondo";
       const cuerpo = `
-          <div class="hj-ficha">
+          <div class="hj-grid">
             ${bloque("Cliente", "👤", fila("Nombre", esc(e.cliente || "")) + fila("RUT", esc(rutF(e.rut_cliente))) + fila("Representante legal", esc(e.rrll || "")))}
             ${bloque("Contrato", "📄", fila("Fecha de contrato", e.fecha_contrato ? fec(e.fecha_contrato) : "") + fila("Monto neto", e.monto_neto_contrato == null ? "" : clp(e.monto_neto_contrato)) + fila("Monto total (IVA incluido)", e.monto_total_contrato == null ? "" : clp(e.monto_total_contrato)))}
             ${bloque("Avance de la obra", "🏗️", fila("Estado", esc(e.estado || "")) + fila("Avance", pct(e.avance_pct)) + fila("Fecha de inicio", e.fecha_inicio ? fec(e.fecha_inicio) : "") + fila("Fecha de término", e.fecha_termino ? fec(e.fecha_termino) : ""))}
             ${bloque("Canal y royalties", "🤝", fila("Canal", esc(e.canal || "")) + fila("Royalty canal", pct(e.royalty_canal_pct)) + fila("Royalty marketing", pct(e.royalty_marketing_pct)))}
           </div>
-          <p class="fin-t">Resumen de la obra</p>
+          <p class="fin-t">Resumen financiero</p>
           <div class="ptl-caja"><table class="ptl-tabla"><thead><tr><th>Concepto</th><th class="n">Monto</th></tr></thead><tbody>
             ${res.map(x => `<tr><td>${esc(sinSent(x.item))}</td><td class="n">${mon(x.monto)}</td></tr>`).join("") || `<tr><td colspan="2"><span class="d">Sin movimientos.</span></td></tr>`}</tbody>
             <tfoot><tr><td><b>Saldo de la obra</b></td><td class="n"><b>${mon(saldo)}</b></td></tr></tfoot></table></div>
@@ -868,58 +868,76 @@ window.PortalATR = (() => {
         if (!window.jspdf.jsPDF.API.autoTable) await cfxScript(["https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js", "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"]);
       } catch (_) { if (btn) { btn.disabled = false; btn.textContent = "Descargar PDF"; } return alert("No se pudo cargar el generador de PDF. Revisa tu conexión e inténtalo de nuevo."); }
       const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14;
-      const CAFE = [126, 53, 14], GRIS = [111, 98, 91], LINEA = [234, 211, 198], TINTA = [42, 26, 18];
+      const CAFE = [126, 53, 14], GRIS = [111, 98, 91], LINEA = [234, 211, 198], SUAVE = [241, 230, 223], TINTA = [42, 26, 18], FONDO = [252, 248, 245];
       const ahora = new Date(), hh = String(ahora.getHours()).padStart(2, "0"), mm = String(ahora.getMinutes()).padStart(2, "0");
       const impreso = `Impreso el ${DIAS[ahora.getDay()]} ${ahora.getDate()} de ${MESES[ahora.getMonth()]} de ${ahora.getFullYear()} a las ${hh}:${mm} h`;
       const pct = x => x == null ? "" : Math.round(100 * Number(x)) + "%", ses = S.ses || {};
-      // encabezado (primera página)
+      // encabezado
       let y = 12;
-      const logo = document.querySelector(".barra img");
-      if (logo && logo.naturalWidth) { const h = 11, w = h * logo.naturalWidth / logo.naturalHeight; try { doc.addImage(logo.src, "PNG", M, y, w, h); } catch (_) {} }
-      doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(...TINTA);
-      const rs = doc.splitTextToSize(String(ses.razon_social || ""), 100); doc.text(rs, W - M, y + 3.5, { align: "right" });
-      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...GRIS); doc.text(`Franquicia ${ses.franquicia || ""}`, W - M, y + 3.5 + rs.length * 4.2, { align: "right" });
-      y += 15; doc.setDrawColor(...CAFE); doc.setLineWidth(0.6); doc.line(M, y, W - M, y);
-      y += 8; doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(...CAFE); doc.text("Hoja de la obra", M, y);
-      y += 6.5; doc.setFontSize(11); doc.setTextColor(...TINTA); doc.text(String(e.cliente || ""), M, y);
-      y += 5; doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...GRIS); doc.text(`Obra ${e.obra || ""}`, M, y);
-      doc.text(`Datos al ${fLarga((d.corte || {}).fecha)}`, W - M, y, { align: "right" });
-      y += 5;
-      const base = { theme: "plain", margin: { left: M, right: M, top: 16, bottom: 18 }, styles: { font: "helvetica", fontSize: 8.5, textColor: TINTA, cellPadding: { top: 1.6, bottom: 1.6, left: 2.5, right: 2.5 }, lineColor: LINEA },
-                     headStyles: { fontStyle: "bold", textColor: CAFE, fillColor: [250, 246, 243], fontSize: 8.5 } };
-      const ficha = (t1, r1, t2, r2) => {
-        const n = Math.max(r1.length, r2.length), body = [...Array(n)].map((_, i) => [...(r1[i] || ["", ""]), ...(r2[i] || ["", ""])]);
-        doc.autoTable({ ...base, startY: y, head: [[{ content: t1, colSpan: 2 }, { content: t2, colSpan: 2 }]], body,
-          columnStyles: { 0: { textColor: GRIS, cellWidth: 38 }, 1: { fontStyle: "bold", halign: "right" }, 2: { textColor: GRIS, cellWidth: 38 }, 3: { fontStyle: "bold", halign: "right" } },
-          didDrawCell: c => { if (c.section === "body" && c.column.index === 1) { doc.setDrawColor(...LINEA); doc.setLineWidth(0.2); doc.line(c.cell.x + c.cell.width + 0.0, c.cell.y, c.cell.x + c.cell.width, c.cell.y + c.cell.height); }
-                              if (c.section === "body") { doc.setDrawColor(...LINEA); doc.setLineWidth(0.15); doc.line(c.cell.x, c.cell.y + c.cell.height, c.cell.x + c.cell.width, c.cell.y + c.cell.height); } } });
-        y = doc.lastAutoTable.finalY + 5;
+      const logo = document.querySelector(".barra img"); let lw = 0;
+      if (logo && logo.naturalWidth) { const h = 12; lw = h * logo.naturalWidth / logo.naturalHeight; try { doc.addImage(logo.src, "PNG", M, y, lw, h); } catch (_) { lw = 0; } }
+      const x0 = M + (lw ? lw + 5 : 0);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(...CAFE); doc.text("Resumen de la obra", x0, y + 4.5);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...GRIS);
+      doc.text(String(e.cliente || ""), x0, y + 9.5); doc.text(`Obra ${e.obra || ""}`, x0, y + 13.5);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(...TINTA);
+      const rs = doc.splitTextToSize(String(ses.razon_social || ""), 75); doc.text(rs, W - M, y + 4, { align: "right" });
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...GRIS); doc.text(`Franquicia ${ses.franquicia || ""}`, W - M, y + 4 + rs.length * 4, { align: "right" });
+      y += 17; doc.setDrawColor(...CAFE); doc.setLineWidth(0.6); doc.line(M, y, W - M, y);
+      y += 5; doc.setFontSize(8.5); doc.setTextColor(...GRIS); doc.text(`Datos al ${fLarga((d.corte || {}).fecha)}`, M, y);
+      y += 4;
+      // 4 cuadros (2 x 2) con encabezado y filas etiqueta / valor
+      const BW = (W - 2 * M - 5) / 2, RH = 6, HH = 7;
+      const caja = (x, yy, t, filas, alto) => {
+        doc.setDrawColor(...LINEA); doc.setLineWidth(0.25); doc.setFillColor(...FONDO);
+        doc.roundedRect(x, yy, BW, alto, 2.2, 2.2, "S");
+        doc.roundedRect(x + 0.15, yy + 0.15, BW - 0.3, HH, 2, 2, "F"); doc.rect(x + 0.15, yy + HH - 2, BW - 0.3, 2, "F");
+        doc.line(x, yy + HH, x + BW, yy + HH);
+        doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(...CAFE); doc.text(t, x + 3.5, yy + 4.8);
+        filas.forEach(([l, v], i) => { const fy = yy + HH + i * RH;
+          if (i) { doc.setDrawColor(...SUAVE); doc.setLineWidth(0.2); doc.line(x + 0.5, fy, x + BW - 0.5, fy); }
+          doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...GRIS); doc.text(l, x + 3.5, fy + 4.1);
+          doc.setFont("helvetica", "bold"); doc.setTextColor(...TINTA); doc.text(doc.splitTextToSize(String(v), BW - 45)[0], x + BW - 3.5, fy + 4.1, { align: "right" }); });
       };
       const kv = (l, v) => v == null || v === "" ? null : [l, String(v)];
-      ficha("Cliente", [kv("Nombre", e.cliente), kv("RUT", rutF(e.rut_cliente)), kv("Representante legal", e.rrll)].filter(Boolean),
-            "Contrato", [kv("Fecha de contrato", e.fecha_contrato ? fec(e.fecha_contrato) : ""), kv("Monto neto", e.monto_neto_contrato == null ? "" : clp(e.monto_neto_contrato)), kv("Monto total (IVA incluido)", e.monto_total_contrato == null ? "" : clp(e.monto_total_contrato))].filter(Boolean));
-      ficha("Avance de la obra", [kv("Estado", e.estado), kv("Avance", pct(e.avance_pct)), kv("Fecha de inicio", e.fecha_inicio ? fec(e.fecha_inicio) : ""), kv("Fecha de término", e.fecha_termino ? fec(e.fecha_termino) : "")].filter(Boolean),
-            "Canal y royalties", [kv("Canal", e.canal), kv("Royalty canal", pct(e.royalty_canal_pct)), kv("Royalty marketing", pct(e.royalty_marketing_pct))].filter(Boolean));
-      const titulo = t => { if (y > H - 40) { doc.addPage(); y = 16; } doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...CAFE); doc.text(t, M, y + 2); y += 4; };
-      const lineas = { didDrawCell: c => { if (c.section !== "head") { doc.setDrawColor(...LINEA); doc.setLineWidth(0.15); doc.line(c.cell.x, c.cell.y + c.cell.height, c.cell.x + c.cell.width, c.cell.y + c.cell.height); } } };
-      titulo("Resumen de la obra");
-      doc.autoTable({ ...base, ...lineas, startY: y, head: [["Concepto", { content: "Monto", styles: { halign: "right" } }]],
+      const par = (t1, f1, t2, f2) => { const n = Math.max(f1.length, f2.length, 1), alto = HH + n * RH + 1;
+        caja(M, y, t1, f1, alto); caja(M + BW + 5, y, t2, f2, alto); y += alto + 4; };
+      par("Cliente", [kv("Nombre", e.cliente), kv("RUT", rutF(e.rut_cliente)), kv("Representante legal", e.rrll)].filter(Boolean),
+          "Contrato", [kv("Fecha de contrato", e.fecha_contrato ? fec(e.fecha_contrato) : ""), kv("Monto neto", e.monto_neto_contrato == null ? "" : clp(e.monto_neto_contrato)), kv("Monto total (IVA incluido)", e.monto_total_contrato == null ? "" : clp(e.monto_total_contrato))].filter(Boolean));
+      par("Avance de la obra", [kv("Estado", e.estado), kv("Avance", pct(e.avance_pct)), kv("Fecha de inicio", e.fecha_inicio ? fec(e.fecha_inicio) : ""), kv("Fecha de término", e.fecha_termino ? fec(e.fecha_termino) : "")].filter(Boolean),
+          "Canal y royalties", [kv("Canal", e.canal), kv("Royalty canal", pct(e.royalty_canal_pct)), kv("Royalty marketing", pct(e.royalty_marketing_pct))].filter(Boolean));
+      // tablas con el mismo estilo de la pantalla
+      const base = { theme: "plain", margin: { left: M, right: M, top: 16, bottom: 18 },
+                     styles: { font: "helvetica", fontSize: 8.3, textColor: TINTA, cellPadding: { top: 2, bottom: 2, left: 2.5, right: 2.5 }, valign: "middle" },
+                     headStyles: { fontStyle: "bold", textColor: GRIS, fillColor: [250, 246, 243], fontSize: 7.3 },
+                     didDrawCell: c => { if (c.section !== "head") { doc.setDrawColor(...SUAVE); doc.setLineWidth(0.2); doc.line(c.cell.x, c.cell.y + c.cell.height, c.cell.x + c.cell.width, c.cell.y + c.cell.height); }
+                                         else { doc.setDrawColor(...LINEA); doc.setLineWidth(0.25); doc.line(c.cell.x, c.cell.y + c.cell.height, c.cell.x + c.cell.width, c.cell.y + c.cell.height); } } };
+      const titulo = t => { if (y > H - 45) { doc.addPage(); y = 16; } doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...CAFE); doc.text(t, M, y + 3); y += 5.5; };
+      const may = a => a.map(x => typeof x === "string" ? x.toUpperCase() : { ...x, content: x.content.toUpperCase() });
+      titulo("Resumen financiero");
+      doc.autoTable({ ...base, startY: y, head: [may(["Concepto", { content: "Monto", styles: { halign: "right" } }])],
         body: res.map(x => [sinSent(x.item), mon(x.monto)]), foot: [["Saldo de la obra", mon(saldo)]],
-        footStyles: { fontStyle: "bold", fillColor: [250, 246, 243], textColor: TINTA }, columnStyles: { 1: { halign: "right", cellWidth: 40 } },
+        footStyles: { fontStyle: "bold", fillColor: [250, 246, 243], textColor: TINTA, fontSize: 8.5 }, columnStyles: { 1: { halign: "right", cellWidth: 45 } },
         didParseCell: c => { if (c.section === "foot" && c.column.index === 1) c.cell.styles.halign = "right"; } });
-      y = doc.lastAutoTable.finalY + 7;
-      titulo(`Movimientos de la obra (${(d.mov || []).length})`);
-      doc.autoTable({ ...base, ...lineas, startY: y, styles: { ...base.styles, fontSize: 7.6, cellPadding: { top: 1.5, bottom: 1.5, left: 1.8, right: 1.8 } },
-        head: [["Fecha", "Concepto", { content: "Monto", styles: { halign: "right" } }, "Estado", "Medio de pago", "N° factura", "Proveedor"]],
-        body: (d.mov || []).map(m => [fec(m.fecha), sinSent(m.item) + (m.detalle ? "\n" + m.detalle : ""), mon(m.monto),
-                                      m.estado === "Pagado" ? `Pagado${m.fecha_pagado ? " " + fec(m.fecha_pagado) : ""}` : "Aplicado", m.medio_pago || "", m.factura || "", m.proveedor || ""]),
-        columnStyles: { 0: { cellWidth: 19 }, 1: { cellWidth: 52 }, 2: { halign: "right", cellWidth: 22 }, 3: { cellWidth: 30 }, 4: { cellWidth: 20 }, 5: { cellWidth: 15 } },
-        didParseCell: c => { if (c.section === "body" && c.column.index === 1 && String(c.cell.raw).includes("\n")) c.cell.styles.textColor = TINTA; } });
+      y = doc.lastAutoTable.finalY + 8;
+      titulo(`Movimientos de la obra · ${(d.mov || []).length}`);
+      const mov = d.mov || [];
+      doc.autoTable({ ...base, startY: y, styles: { ...base.styles, fontSize: 7.8, cellPadding: { top: 2, bottom: 2, left: 2, right: 2 } },
+        head: [may(["Fecha", "Concepto", { content: "Monto", styles: { halign: "right" } }, "Estado", "Medio de pago", "N° factura", "Proveedor"])],
+        body: mov.map(m => [fec(m.fecha), sinSent(m.item) + (m.detalle ? "\n" + m.detalle : ""), mon(m.monto),
+                            m.estado === "Pagado" ? `Pagado ${m.fecha_pagado ? fec(m.fecha_pagado) : ""}`.trim() : "Aplicado", m.medio_pago || "", m.factura || "", m.proveedor || ""]),
+        columnStyles: { 0: { cellWidth: 19 }, 1: { cellWidth: 50 }, 2: { halign: "right", cellWidth: 22 }, 3: { cellWidth: 31 }, 4: { cellWidth: 20, textColor: GRIS }, 5: { cellWidth: 16 }, 6: { textColor: GRIS } },
+        didParseCell: c => { if (c.section === "body" && c.column.index === 3) { c.cell._pill = c.cell.raw; c.cell.text = [""]; } },
+        didDrawCell: c => { base.didDrawCell(c);
+          if (c.section === "body" && c.column.index === 3 && c.cell._pill) {
+            const t = c.cell._pill, ok = /^Pagado/.test(t); doc.setFont("helvetica", "bold"); doc.setFontSize(7);
+            const tw = doc.getTextWidth(t) + 5, ph = 4.6, px = c.cell.x + 2, py = c.cell.y + (c.cell.height - ph) / 2;
+            doc.setFillColor(...(ok ? [229, 243, 230] : [230, 238, 248])); doc.roundedRect(px, py, tw, ph, 2.3, 2.3, "F");
+            doc.setTextColor(...(ok ? [30, 107, 43] : [31, 79, 130])); doc.text(t, px + 2.5, py + 3.2); } } });
       y = doc.lastAutoTable.finalY + 5;
-      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...GRIS);
       if (y > H - 24) { doc.addPage(); y = 16; }
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...GRIS);
       doc.text("Pagado = confirmado en la cartola del banco. Aplicado = descuento o cargo registrado sin movimiento bancario.", M, y);
-      // pie en todas las páginas
       const n = doc.internal.getNumberOfPages();
       for (let i = 1; i <= n; i++) {
         doc.setPage(i); doc.setDrawColor(...LINEA); doc.setLineWidth(0.2); doc.line(M, H - 12, W - M, H - 12);
@@ -927,7 +945,7 @@ window.PortalATR = (() => {
         doc.text("AQUÍ Tu Remodelación · Portal de franquiciados", M, H - 8);
         doc.text(`${impreso} · Página ${i} de ${n}`, W - M, H - 8, { align: "right" });
       }
-      doc.save(`Hoja de la obra - ${e.cliente || e.obra || ""}.pdf`);
+      doc.save(`Resumen de la obra - ${e.cliente || e.obra || ""}.pdf`);
       if (btn) { btn.disabled = false; btn.textContent = "Descargar PDF"; }
     }
 
