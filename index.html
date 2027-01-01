@@ -1434,6 +1434,12 @@
 .ptl-cfx-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 /* v214 · hoja de la obra, calendario e impresión */
 .fin-corte{display:flex;gap:8px;align-items:center}
+.hj-corte{font-size:12.5px;color:var(--p-gris);margin:-4px 0 12px}
+.hj-ficha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--p-cafe);border-bottom:1px solid var(--p-linea);background:#fff}
+.hj-col{padding:10px 14px 12px;border-left:1px solid #f1e6df}.hj-col:first-child{border-left:0;padding-left:2px}
+.hj-ct{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--p-cafe);margin-bottom:8px}
+.hj-kv{margin-bottom:7px}.hj-kv span{display:block;font-size:11px;color:var(--p-gris)}.hj-kv b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;word-break:break-word}
+@media (max-width:820px){.hj-ficha{grid-template-columns:1fr 1fr}.hj-col:nth-child(3){border-left:0;padding-left:2px}}
 .hj-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:700px){.hj-grid{grid-template-columns:1fr}}
 .hj-b{border:1px solid var(--p-linea);border-radius:12px;overflow:hidden;background:#fff}
@@ -1455,22 +1461,6 @@
 .cal-it.ok{border-left-color:var(--p-ok);background:#f4faf4}.cal-it .d{font-size:11px;color:var(--p-gris)}
 .cal-m{font-weight:700;font-size:13px}.cal-c{font-weight:600}.cal-it .ptl-est{margin-top:4px;font-size:10.5px;padding:1px 7px}
 .cal-vacio{color:#cdbdb3;text-align:center;padding-top:20px}
-.ptl-imp{display:none}
-@media print{
-  @page{size:A4;margin:0}
-  body.imp-hoja>*:not(.ptl-imp){display:none!important}
-  body.imp-hoja{background:#fff!important}
-  body.imp-hoja .ptl-imp{display:block;padding:14mm 14mm 18mm;font-size:11px;color:#2a1a12;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .imp-cab{display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--p-cafe);padding-bottom:10px;margin-bottom:8px}
-  .imp-cab img{height:34px}.imp-t{font-size:18px;font-weight:700;color:var(--p-cafe)}.imp-s{font-size:12px;color:#6f625b}
-  .imp-fr{margin-left:auto;text-align:right;font-size:11px;font-weight:600}.imp-fr span{font-weight:400;color:#6f625b}
-  .imp-corte{font-size:10.5px;color:#6f625b;margin-bottom:10px}
-  .ptl-imp .hj-grid{grid-template-columns:1fr 1fr;gap:8px}.ptl-imp .hj-f{padding:4px 10px;font-size:10.5px}.ptl-imp .hj-bt{padding:5px 10px;font-size:11px}
-  .ptl-imp .ptl-caja{overflow:visible!important;border-radius:8px}.ptl-imp .ptl-tabla th{padding:5px 8px;font-size:9.5px}.ptl-imp .ptl-tabla td{padding:5px 8px;font-size:10.5px}
-  .ptl-imp .ptl-tabla tr{break-inside:avoid}.ptl-imp .ptl-tabla thead{display:table-header-group}.ptl-imp .fin-t{margin:12px 0 6px;font-size:12px}
-  .ptl-imp .ptl-est{font-size:9.5px;padding:1px 7px}.ptl-imp .ptl-link{color:inherit;text-decoration:none}
-  .imp-pie{position:fixed;left:14mm;right:14mm;bottom:7mm;display:flex;justify-content:space-between;border-top:1px solid #ead3c6;padding-top:4px;font-size:9px;color:#8f8580}
-}
 /* v210 · menú del portal, finanzas y documentos */
 .ptl-menu{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .ptl-menu button{display:flex;align-items:center;gap:8px;border:1px solid var(--p-linea);background:#fff;border-radius:12px;padding:10px 18px;font:inherit;font-weight:600;color:var(--p-tinta);cursor:pointer}
@@ -15399,17 +15389,17 @@ window.PortalATR = (() => {
       const r = await rpc("portal_fin_obra", Object.assign({ p_obra: cod }, args()));
       if (r.error || !r.data) return alert("No se pudo abrir la hoja de la obra" + (r.error ? ": " + r.error.message : "."));
       const d = r.data, e = d.enc || {};
-      const fila = (t, v) => v == null || v === "" ? "" : `<div class="hj-f"><span>${t}</span><b>${v}</b></div>`;
+      const fila = (t, v) => v == null || v === "" ? "" : `<div class="hj-kv"><span>${t}</span><b>${v}</b></div>`;
       const pct = x => x == null ? "" : Math.round(100 * Number(x)) + "%";
-      const bloque = (t, ic, filas) => filas.trim() ? `<div class="hj-b"><div class="hj-bt">${ic} ${t}</div>${filas}</div>` : "";
+      const bloque = (t, ic, filas) => `<div class="hj-col"><div class="hj-ct">${t}</div>${filas || `<div class="hj-kv"><span>—</span></div>`}</div>`;
       const orden = ["Pago cliente (ingreso)", "Royalty canal (egreso)", "Royalty marketing (egreso)", "Comisión Getnet (egreso)", "Pago proveedores (egreso)", "Aquí Club (egreso)", "Obligaciones franquiciado (egreso)", "Obligaciones franquiciado (ingreso)", "Transferencia franquiciado (egreso)"];
       const res = [...(d.resumen || [])].sort((a, b) => ((orden.indexOf(a.item) + 1) || 99) - ((orden.indexOf(b.item) + 1) || 99));
       const saldo = res.reduce((a, x) => a + Number(x.monto || 0), 0);
       const est = m => m.estado === "Pagado" ? `<span class="ptl-est Pagada">Pagado${m.fecha_pagado ? " " + fec(m.fecha_pagado) : ""}</span>` : `<span class="ptl-est Aceptado">Aplicado</span>`;
       const fondo = document.createElement("div"); fondo.className = "ptl ptl-fondo";
       const cuerpo = `
-          <div class="hj-grid">
-            ${bloque("Cliente", "👤", fila("Nombre", esc(e.cliente || "")) + fila("RUT", esc(e.rut_cliente || "")) + fila("Representante legal", esc(e.rrll || "")))}
+          <div class="hj-ficha">
+            ${bloque("Cliente", "👤", fila("Nombre", esc(e.cliente || "")) + fila("RUT", esc(rutF(e.rut_cliente))) + fila("Representante legal", esc(e.rrll || "")))}
             ${bloque("Contrato", "📄", fila("Fecha de contrato", e.fecha_contrato ? fec(e.fecha_contrato) : "") + fila("Monto neto", e.monto_neto_contrato == null ? "" : clp(e.monto_neto_contrato)) + fila("Monto total (IVA incluido)", e.monto_total_contrato == null ? "" : clp(e.monto_total_contrato)))}
             ${bloque("Avance de la obra", "🏗️", fila("Estado", esc(e.estado || "")) + fila("Avance", pct(e.avance_pct)) + fila("Fecha de inicio", e.fecha_inicio ? fec(e.fecha_inicio) : "") + fila("Fecha de término", e.fecha_termino ? fec(e.fecha_termino) : ""))}
             ${bloque("Canal y royalties", "🤝", fila("Canal", esc(e.canal || "")) + fila("Royalty canal", pct(e.royalty_canal_pct)) + fila("Royalty marketing", pct(e.royalty_marketing_pct)))}
@@ -15424,32 +15414,86 @@ window.PortalATR = (() => {
               <td><span class="d">${esc(m.medio_pago || "")}</span></td><td>${m.factura ? (/^Pago cliente/.test(m.item || "") ? esc(m.factura) : folios(m.factura)) : ""}</td><td><span class="d">${esc(m.proveedor || "")}</span></td></tr>`).join("")
               || `<tr><td colspan="7"><span class="d">Sin movimientos.</span></td></tr>`}</tbody></table></div>
           <p class="ptl-nota">Pagado = confirmado en la cartola del banco. Aplicado = descuento o cargo registrado sin movimiento bancario.</p>`;
-      fondo.innerHTML = `<div class="ptl-modal" style="width:min(980px,100%)"><div class="mc"><h3>${esc(e.cliente || "")} <span class="d" style="font-weight:400;color:var(--p-gris)">· ${esc(e.obra || cod)}</span></h3>
-          <div style="display:flex;gap:8px;align-items:center"><button class="ptl-btn sec chico" data-imp="1">Imprimir / PDF</button><button class="mx" aria-label="Cerrar">×</button></div></div>
-        <div class="mb"><div class="ptl-aviso azul fin-corte">🗓️ ${corteTxt(d.corte)}</div>${cuerpo}</div></div>`;
+      fondo.innerHTML = `<div class="ptl-modal" style="width:min(980px,100%)"><div class="mc"><div><h3>${esc(e.cliente || "")}</h3><div class="d" style="font-size:12px;color:var(--p-gris);margin-top:2px">Obra ${esc(e.obra || cod)}</div></div>
+          <div style="display:flex;gap:8px;align-items:center"><button class="ptl-btn sec chico" data-imp="1">Descargar PDF</button><button class="mx" aria-label="Cerrar">×</button></div></div>
+        <div class="mb"><div class="hj-corte">Datos al ${fLarga((d.corte || {}).fecha)}</div>${cuerpo}</div></div>`;
       document.body.appendChild(fondo);
       fondo.addEventListener("click", ev => {
         if (ev.target === fondo || ev.target.closest(".mx")) return fondo.remove();
-        if (ev.target.closest("[data-imp]")) return finImprimir(e, d, cuerpo);
+        const bi = ev.target.closest("[data-imp]"); if (bi) return finPdf(e, d, res, saldo, bi);
         const b = ev.target.closest("[data-pdf]"); if (b) return verPdf(b.dataset.pdf);
       });
     }
-    // impresión propia: sin la dirección ni los datos del navegador, con encabezado y pie del documento
-    function finImprimir(e, d, cuerpo){
+    // PDF digital (texto seleccionable) generado en el navegador: encabezado, pie con fecha de impresión y N° de página
+    const rutF = v => { if (!v) return ""; const [c, dv] = String(v).replace(/\./g, "").split("-"); return c.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (dv ? "-" + dv : ""); };
+    async function finPdf(e, d, res, saldo, btn){
+      if (btn) { btn.disabled = true; btn.textContent = "Generando PDF…"; }
+      try {
+        if (!window.jspdf) await cfxScript(["https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js", "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"]);
+        if (!window.jspdf.jsPDF.API.autoTable) await cfxScript(["https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js", "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"]);
+      } catch (_) { if (btn) { btn.disabled = false; btn.textContent = "Descargar PDF"; } return alert("No se pudo cargar el generador de PDF. Revisa tu conexión e inténtalo de nuevo."); }
+      const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14;
+      const CAFE = [126, 53, 14], GRIS = [111, 98, 91], LINEA = [234, 211, 198], TINTA = [42, 26, 18];
       const ahora = new Date(), hh = String(ahora.getHours()).padStart(2, "0"), mm = String(ahora.getMinutes()).padStart(2, "0");
       const impreso = `Impreso el ${DIAS[ahora.getDay()]} ${ahora.getDate()} de ${MESES[ahora.getMonth()]} de ${ahora.getFullYear()} a las ${hh}:${mm} h`;
-      const logo = (document.querySelector(".barra img") || {}).src || "";
-      document.querySelectorAll(".ptl-imp").forEach(x => x.remove());
-      const div = document.createElement("div"); div.className = "ptl ptl-imp";
-      div.innerHTML = `<div class="imp-cab">${logo ? `<img src="${logo}" alt="AQUÍ Tu Remodelación">` : ""}<div><div class="imp-t">Hoja de la obra</div>
-          <div class="imp-s">${esc(e.cliente || "")} · ${esc(e.obra || "")}</div></div><div class="imp-fr">${esc((S.ses || {}).razon_social || "")}<br><span>Franquicia ${esc((S.ses || {}).franquicia || "")}</span></div></div>
-        <div class="imp-corte">Datos al ${fLarga((d.corte || {}).fecha)} · se actualizan una vez por semana, después de la conciliación bancaria.</div>
-        ${cuerpo}
-        <div class="imp-pie"><span>AQUÍ Tu Remodelación · Portal de franquiciados</span><span>${impreso}</span></div>`;
-      document.body.appendChild(div);
-      const t = document.title; document.title = `Hoja de la obra - ${e.cliente || e.obra || ""}`;
-      document.body.classList.add("imp-hoja");
-      setTimeout(() => { window.print(); setTimeout(() => { document.body.classList.remove("imp-hoja"); div.remove(); document.title = t; }, 400); }, 60);
+      const pct = x => x == null ? "" : Math.round(100 * Number(x)) + "%", ses = S.ses || {};
+      // encabezado (primera página)
+      let y = 12;
+      const logo = document.querySelector(".barra img");
+      if (logo && logo.naturalWidth) { const h = 11, w = h * logo.naturalWidth / logo.naturalHeight; try { doc.addImage(logo.src, "PNG", M, y, w, h); } catch (_) {} }
+      doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(...TINTA);
+      const rs = doc.splitTextToSize(String(ses.razon_social || ""), 100); doc.text(rs, W - M, y + 3.5, { align: "right" });
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...GRIS); doc.text(`Franquicia ${ses.franquicia || ""}`, W - M, y + 3.5 + rs.length * 4.2, { align: "right" });
+      y += 15; doc.setDrawColor(...CAFE); doc.setLineWidth(0.6); doc.line(M, y, W - M, y);
+      y += 8; doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(...CAFE); doc.text("Hoja de la obra", M, y);
+      y += 6.5; doc.setFontSize(11); doc.setTextColor(...TINTA); doc.text(String(e.cliente || ""), M, y);
+      y += 5; doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...GRIS); doc.text(`Obra ${e.obra || ""}`, M, y);
+      doc.text(`Datos al ${fLarga((d.corte || {}).fecha)}`, W - M, y, { align: "right" });
+      y += 5;
+      const base = { theme: "plain", margin: { left: M, right: M, top: 16, bottom: 18 }, styles: { font: "helvetica", fontSize: 8.5, textColor: TINTA, cellPadding: { top: 1.6, bottom: 1.6, left: 2.5, right: 2.5 }, lineColor: LINEA },
+                     headStyles: { fontStyle: "bold", textColor: CAFE, fillColor: [250, 246, 243], fontSize: 8.5 } };
+      const ficha = (t1, r1, t2, r2) => {
+        const n = Math.max(r1.length, r2.length), body = [...Array(n)].map((_, i) => [...(r1[i] || ["", ""]), ...(r2[i] || ["", ""])]);
+        doc.autoTable({ ...base, startY: y, head: [[{ content: t1, colSpan: 2 }, { content: t2, colSpan: 2 }]], body,
+          columnStyles: { 0: { textColor: GRIS, cellWidth: 38 }, 1: { fontStyle: "bold", halign: "right" }, 2: { textColor: GRIS, cellWidth: 38 }, 3: { fontStyle: "bold", halign: "right" } },
+          didDrawCell: c => { if (c.section === "body" && c.column.index === 1) { doc.setDrawColor(...LINEA); doc.setLineWidth(0.2); doc.line(c.cell.x + c.cell.width + 0.0, c.cell.y, c.cell.x + c.cell.width, c.cell.y + c.cell.height); }
+                              if (c.section === "body") { doc.setDrawColor(...LINEA); doc.setLineWidth(0.15); doc.line(c.cell.x, c.cell.y + c.cell.height, c.cell.x + c.cell.width, c.cell.y + c.cell.height); } } });
+        y = doc.lastAutoTable.finalY + 5;
+      };
+      const kv = (l, v) => v == null || v === "" ? null : [l, String(v)];
+      ficha("Cliente", [kv("Nombre", e.cliente), kv("RUT", rutF(e.rut_cliente)), kv("Representante legal", e.rrll)].filter(Boolean),
+            "Contrato", [kv("Fecha de contrato", e.fecha_contrato ? fec(e.fecha_contrato) : ""), kv("Monto neto", e.monto_neto_contrato == null ? "" : clp(e.monto_neto_contrato)), kv("Monto total (IVA incluido)", e.monto_total_contrato == null ? "" : clp(e.monto_total_contrato))].filter(Boolean));
+      ficha("Avance de la obra", [kv("Estado", e.estado), kv("Avance", pct(e.avance_pct)), kv("Fecha de inicio", e.fecha_inicio ? fec(e.fecha_inicio) : ""), kv("Fecha de término", e.fecha_termino ? fec(e.fecha_termino) : "")].filter(Boolean),
+            "Canal y royalties", [kv("Canal", e.canal), kv("Royalty canal", pct(e.royalty_canal_pct)), kv("Royalty marketing", pct(e.royalty_marketing_pct))].filter(Boolean));
+      const titulo = t => { if (y > H - 40) { doc.addPage(); y = 16; } doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...CAFE); doc.text(t, M, y + 2); y += 4; };
+      const lineas = { didDrawCell: c => { if (c.section !== "head") { doc.setDrawColor(...LINEA); doc.setLineWidth(0.15); doc.line(c.cell.x, c.cell.y + c.cell.height, c.cell.x + c.cell.width, c.cell.y + c.cell.height); } } };
+      titulo("Resumen de la obra");
+      doc.autoTable({ ...base, ...lineas, startY: y, head: [["Concepto", { content: "Monto", styles: { halign: "right" } }]],
+        body: res.map(x => [sinSent(x.item), mon(x.monto)]), foot: [["Saldo de la obra", mon(saldo)]],
+        footStyles: { fontStyle: "bold", fillColor: [250, 246, 243], textColor: TINTA }, columnStyles: { 1: { halign: "right", cellWidth: 40 } },
+        didParseCell: c => { if (c.section === "foot" && c.column.index === 1) c.cell.styles.halign = "right"; } });
+      y = doc.lastAutoTable.finalY + 7;
+      titulo(`Movimientos de la obra (${(d.mov || []).length})`);
+      doc.autoTable({ ...base, ...lineas, startY: y, styles: { ...base.styles, fontSize: 7.6, cellPadding: { top: 1.5, bottom: 1.5, left: 1.8, right: 1.8 } },
+        head: [["Fecha", "Concepto", { content: "Monto", styles: { halign: "right" } }, "Estado", "Medio de pago", "N° factura", "Proveedor"]],
+        body: (d.mov || []).map(m => [fec(m.fecha), sinSent(m.item) + (m.detalle ? "\n" + m.detalle : ""), mon(m.monto),
+                                      m.estado === "Pagado" ? `Pagado${m.fecha_pagado ? " " + fec(m.fecha_pagado) : ""}` : "Aplicado", m.medio_pago || "", m.factura || "", m.proveedor || ""]),
+        columnStyles: { 0: { cellWidth: 19 }, 1: { cellWidth: 52 }, 2: { halign: "right", cellWidth: 22 }, 3: { cellWidth: 30 }, 4: { cellWidth: 20 }, 5: { cellWidth: 15 } },
+        didParseCell: c => { if (c.section === "body" && c.column.index === 1 && String(c.cell.raw).includes("\n")) c.cell.styles.textColor = TINTA; } });
+      y = doc.lastAutoTable.finalY + 5;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...GRIS);
+      if (y > H - 24) { doc.addPage(); y = 16; }
+      doc.text("Pagado = confirmado en la cartola del banco. Aplicado = descuento o cargo registrado sin movimiento bancario.", M, y);
+      // pie en todas las páginas
+      const n = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= n; i++) {
+        doc.setPage(i); doc.setDrawColor(...LINEA); doc.setLineWidth(0.2); doc.line(M, H - 12, W - M, H - 12);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...GRIS);
+        doc.text("AQUÍ Tu Remodelación · Portal de franquiciados", M, H - 8);
+        doc.text(`${impreso} · Página ${i} de ${n}`, W - M, H - 8, { align: "right" });
+      }
+      doc.save(`Hoja de la obra - ${e.cliente || e.obra || ""}.pdf`);
+      if (btn) { btn.disabled = false; btn.textContent = "Descargar PDF"; }
     }
 
     // ---------------- v211 · Documentos: facturas de Atrium ordenadas en carpetas por cliente (sólo lectura) ----------------
