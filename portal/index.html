@@ -361,16 +361,15 @@ window.PortalATR = (() => {
         <div class="ptl-kpis">
           <div class="ptl-kpi total ${S.filtro === "pend" ? "on" : ""}" data-f="pend"><div class="t">Total por pagar</div><div class="v">${clp(suma(pend))}</div><div class="s">${pend.length} deuda(s)${esp.length ? ` · + ${clp(suma(esp))} esperando factura` : ""}</div></div>
           <div class="ptl-kpi venc ${S.filtro === "venc" ? "on" : ""}" data-f="venc"><div class="t">Vencido</div><div class="v">${clp(suma(venc))}</div><div class="s">${venc.length ? venc.length + " deuda(s) vencida(s)" : "Estás al día"}</div></div>
-          <div class="ptl-kpi rev ${S.filtro === "rev" ? "on" : ""}" data-f="rev"><div class="t">En revisión</div><div class="v">${clp(rev.reduce((a, x) => a + Number(x.en_revision || 0), 0))}</div><div class="s">Pagos informados por confirmar</div></div>
-          <div class="ptl-kpi pag ${S.filtro === "pag" ? "on" : ""}" data-f="pag"><div class="t">Pagado · 12 meses</div><div class="v">${clp(rec.reduce((a, x) => a + Number(x.monto || 0), 0))}</div><div class="s">${rec.length} deuda(s)</div></div>
+          <div class="ptl-kpi rev ${S.filtro === "rev" ? "on" : ""}" data-f="rev"><div class="t">Pago en revisión</div><div class="v">${clp(rev.reduce((a, x) => a + Number(x.en_revision || 0), 0))}</div><div class="s">Pagos informados por confirmar</div></div>
+          <div class="ptl-kpi pag ${S.filtro === "pag" ? "on" : ""}" data-irpagos="1"><div class="t">Pagado · 12 meses</div><div class="v">${clp(rec.reduce((a, x) => a + Number(x.monto || 0), 0))}</div><div class="s">${rec.length} deuda(s)</div></div>
         </div>
         <div class="ptl-tabs"><button data-tab="deudas" class="${S.tab === "deudas" ? "on" : ""}">Mis deudas</button>
           <button data-tab="pagos" class="${S.tab === "pagos" ? "on" : ""}">Mis pagos${nRev ? `<small>${nRev}</small>` : ""}</button>
-          <button data-tab="facturas" class="${S.tab === "facturas" ? "on" : ""}">Mis facturas</button>
           ${S.cfx ? `<button data-tab="cfx" class="${S.tab === "cfx" ? "on" : ""}">Control de facturas${cfxPend().length ? `<small>${cfxPend().length}</small>` : ""}</button>` : ""}</div>`;
       if (S.tab === "cfx" && !S.cfx) S.tab = "deudas";
       if (S.tab === "onb" || S.tab === "obras") S.tab = "deudas";
-      h += S.tab === "deudas" ? tablaDeudas() : S.tab === "pagos" ? listaPagos() : S.tab === "facturas" ? listaFacturas() : S.tab === "cfx" ? listaCfx() : listaObras();
+      h += S.tab === "deudas" ? tablaDeudas() : S.tab === "pagos" ? listaPagos() : S.tab === "cfx" ? listaCfx() : listaObras();
       h += `</div>`;
       S.cont.innerHTML = h;
     }
@@ -432,13 +431,12 @@ window.PortalATR = (() => {
       if (f === "pend") return D.filter(x => PENDIENTE.includes(x.estado) || x.estado === "Esperando factura");
       if (f === "venc") return D.filter(x => x.estado === "Vencida");
       if (f === "rev") return D.filter(x => x.estado === "En revisión");
-      if (f === "pag") return D.filter(x => ["Pago recibido", "Pagada"].includes(x.estado));
-      return D;
+      return D.filter(x => !["Pago recibido", "Pagada"].includes(x.estado));    // «Todas» = todo lo que no está pagado (lo pagado está en Mis pagos)
     }
     function tablaDeudas(){
       const L = filtradas(), selec = S.deudas.filter(x => S.sel.has(x.id)), tot = selec.reduce((a, x) => a + Number(x.saldo), 0);
       const pendTodas = L.filter(x => PENDIENTE.includes(x.estado));
-      let h = `<div class="ptl-filtros">${[["pend", "Por pagar"], ["venc", "Vencidas"], ["rev", "En revisión"], ["pag", "Pagadas"], ["todas", "Todas"]]
+      let h = `<div class="ptl-filtros">${[["pend", "Por pagar"], ["venc", "Vencidas"], ["rev", "Pago en revisión"], ["todas", "Todas"]]
           .map(([k, t]) => `<button data-f="${k}" class="${S.filtro === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
       if (!L.length) return h + `<div class="ptl-caja"><div class="ptl-vacio"><div class="ico">${S.filtro === "pend" || S.filtro === "venc" ? "✓" : "—"}</div>
         ${S.filtro === "pend" ? "<b>No tienes deudas por pagar.</b><br>¡Gracias por estar al día!" : S.filtro === "venc" ? "<b>No tienes deudas vencidas.</b>" : "No hay deudas en esta lista."}</div></div>`;
@@ -448,7 +446,7 @@ window.PortalATR = (() => {
       for (const x of L) {
         const pend = PENDIENTE.includes(x.estado), doc = [x.documento ? "Factura N° " + folios(x.documento) : "", x.obra ? "Obra " + esc(x.obra) : ""].filter(Boolean).join(" · ");
         const sub = x.estado === "Vencida" ? `Vencida hace ${x.dias_vencido} día(s)` : x.estado === "Pago recibido" ? `Pago recibido el ${fec(x.fecha_pagado)}`
-                  : x.estado === "Pagada" ? `Pagada el ${fec(x.fecha_pagado)}` : x.estado === "En revisión" ? "Operaciones está revisando tu pago"
+                  : x.estado === "Pagada" ? `Pagada el ${fec(x.fecha_pagado)}` : x.estado === "En revisión" ? "Informaste el pago: Operaciones lo está verificando en el banco"
                   : x.estado === "Esperando factura" ? "Se podrá pagar cuando se emita la factura" : "";
         h += `<tr class="${S.sel.has(x.id) ? "sel" : ""} ${pend ? "" : "dim"}">
           <td class="t-chk">${pend ? `<input type="checkbox" class="ptl-chk" data-sel="${x.id}" ${S.sel.has(x.id) ? "checked" : ""}>` : ""}</td>
@@ -457,13 +455,13 @@ window.PortalATR = (() => {
           <td class="x-movil t-fe">${fec(x.fecha_emision)}</td>
           <td class="t-fe t-ven">${fec(x.vencimiento)}</td>
           <td class="n t-mon"><b>${clp(pend ? x.saldo : x.monto)}</b>${pend && Number(x.saldo) !== Number(x.monto) ? `<div class="d">de ${clp(x.monto)}</div>` : ""}</td>
-          <td class="t-est"><span class="ptl-est ${clase(x.estado)}">${esc(x.estado)}</span>${sub ? `<div class="d">${sub}</div>` : ""}</td>
+          <td class="t-est"><span class="ptl-est ${clase(x.estado)}">${esc(x.estado === "En revisión" ? "Pago en revisión" : x.estado)}</span>${sub ? `<div class="d">${sub}</div>` : ""}</td>
           <td class="n t-btn">${pend ? `<button class="ptl-btn chico" data-pagar="${x.id}">Pagar</button>` : ""}</td></tr>`;
       }
       h += `</tbody></table></div>`;
       if (selec.length) h += `<div class="ptl-barra"><div>${selec.length} deuda(s) seleccionada(s) · Total <b>${clp(tot)}</b></div>
           <div style="display:flex;gap:8px"><button class="ptl-btn sec chico" data-p="limpiar">Quitar selección</button><button class="ptl-btn" data-p="pagarsel">Pagar ${clp(tot)}</button></div></div>`;
-      h += `<p class="ptl-nota">Una deuda queda <b>Pagada</b> sólo cuando el pago se confirma: por el banco o cuando Operaciones lo verifica en la cartola. Informar un pago la deja <b>En revisión</b>.</p>`;
+      h += `<p class="ptl-nota">Una deuda queda <b>Pagada</b> sólo cuando el pago se confirma: por el banco o cuando Operaciones lo verifica en la cartola. Informar un pago la deja en <b>Pago en revisión</b> hasta que se verifica; si no se confirma, vuelve a quedar por pagar.</p>`;
       return h;
     }
 
@@ -529,16 +527,26 @@ window.PortalATR = (() => {
     }
 
     function listaPagos(){
-      if (!S.pagos.length) return `<div class="ptl-caja"><div class="ptl-vacio"><div class="ico">—</div>Aún no has informado pagos desde el portal.</div></div>`;
-      return S.pagos.map(p => `<div class="ptl-pago"><div class="l1"><div><b>${clp(p.monto)}</b> <span class="d" style="color:var(--p-gris);font-size:13px">
+      // historial: todo lo pagado (por cualquier medio) + los pagos informados en el portal que aún se revisan o se rechazaron
+      const H = S.deudas.filter(x => ["Pago recibido", "Pagada"].includes(x.estado)).sort((a, b) => String(b.fecha_pagado || "").localeCompare(String(a.fecha_pagado || "")));
+      const inf = S.pagos.filter(p => ["En revisión", "Iniciado", "Rechazado"].includes(p.estado));
+      let h = "";
+      if (inf.length) h += `<p class="fin-t" style="margin-top:4px">Pagos informados en revisión</p>` + inf.map(p => `<div class="ptl-pago"><div class="l1"><div><b>${clp(p.monto)}</b> <span class="d" style="color:var(--p-gris);font-size:13px">
           · ${p.canal === "En línea" ? "Pago con tu banco" : "Transferencia"}${p.fecha_transferencia ? " del " + fec(p.fecha_transferencia) : ""}${p.n_operacion ? " · N° " + esc(p.n_operacion) : ""}</span></div>
-          <span class="ptl-est ${clase(p.estado)}">${esc({ "En revisión": "En revisión", Aceptado: "Pago recibido", Confirmado: "Pago confirmado", Rechazado: "Rechazado", Iniciado: "En proceso" }[p.estado] || p.estado)}</span></div>
+          <span class="ptl-est ${clase(p.estado)}">${esc({ "En revisión": "Pago en revisión", Rechazado: "Rechazado", Iniciado: "En proceso" }[p.estado] || p.estado)}</span></div>
         <ul>${(p.deudas || []).map(d => `<li>${esc(d.concepto)}${d.documento ? " · Factura N° " + esc(d.documento) : ""} — ${clp(d.monto)}</li>`).join("")}</ul>
         <div class="ptl-nota" style="margin:8px 0 0">Informado el ${fec(p.informado_en)}${p.revisado_en ? " · revisado el " + fec(p.revisado_en) : ""}
-          ${p.comprobante_ruta ? ` · <button class="ptl-link" data-comp="${esc(p.comprobante_ruta)}">Ver comprobante</button>` : ""}
-          ${p.comprobante_url ? ` · <a class="ptl-link" href="${esc(p.comprobante_url)}" target="_blank" rel="noopener">Comprobante del banco</a>` : ""}</div>
+          ${p.comprobante_ruta ? ` · <button class="ptl-link" data-comp="${esc(p.comprobante_ruta)}">Ver comprobante</button>` : ""}</div>
         ${p.estado === "Rechazado" ? `<div class="mot"><b>Motivo:</b> ${esc(p.motivo || "")}<br>Las deudas volvieron a quedar por pagar. Si ya pagaste, vuelve a informarlo con el comprobante correcto.</div>` : ""}
       </div>`).join("");
+      h += `<p class="fin-t">Pagos realizados · últimos 12 meses</p>`;
+      if (!H.length) return h + `<div class="ptl-caja"><div class="ptl-vacio"><div class="ico">—</div>Aún no hay pagos registrados.</div></div>`;
+      return h + `<div class="ptl-caja"><table class="ptl-tabla"><thead><tr><th>Fecha de pago</th><th>Concepto</th><th class="x-movil">Documento</th><th class="n">Monto</th><th>Estado</th></tr></thead><tbody>
+        ${H.map(x => `<tr><td class="t-fe">${fec(x.fecha_pagado)}</td><td class="t-con"><div class="c">${esc(x.concepto)}</div>${x.detalle ? `<div class="d">${esc(x.detalle)}</div>` : ""}</td>
+          <td class="x-movil">${[x.documento ? "Factura N° " + folios(x.documento) : "", x.obra ? esc(x.obra) : ""].filter(Boolean).join(" · ")}</td>
+          <td class="n"><b>${clp(x.monto)}</b></td><td><span class="ptl-est ${clase(x.estado)}">${x.estado === "Pagada" ? "Pagada" : "Pago recibido"}</span>
+          <div class="d">${x.estado === "Pagada" ? "Confirmado en el banco" : "Por confirmar en la cartola"}</div></td></tr>`).join("")}</tbody>
+        <tfoot><tr><td colspan="3"><b>Total pagado (${H.length})</b></td><td class="n"><b>${clp(H.reduce((a, x) => a + Number(x.monto || 0), 0))}</b></td><td></td></tr></tfoot></table></div>`;
     }
 
     // ---------------- flujo de pago ----------------
@@ -737,6 +745,7 @@ window.PortalATR = (() => {
     }
 
     // ---------------- v214 · Obras: corte semanal publicado, movimientos efectivos, calendario de pagos ----------------
+    const cU = v => String(v || "").toUpperCase().replace(/[ÁÀÄÂ]/g, "A").replace(/[ÉÈËÊ]/g, "E").replace(/[ÍÌÏÎ]/g, "I").replace(/[ÓÒÖÔ]/g, "O").replace(/[ÚÙÜÛ]/g, "U");
     const sinSent = t => /^Obligaciones/.test(t || "") ? String(t).replace(" (egreso)", " (cargo)").replace(" (ingreso)", " (abono)") : String(t || "").replace(/ \((egreso|ingreso)\)$/, "");
     const mon = v => (Number(v) < 0 ? "-" : "") + clp(Math.abs(Number(v) || 0));
     const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -753,7 +762,7 @@ window.PortalATR = (() => {
     }
     async function calCargar(){
       const r = await rpc("portal_pagos_calendario", args());
-      S.cal = r.error ? { error: r.error.message } : { lista: r.data || [] };
+      S.cal = r.error ? { error: r.error.message } : Array.isArray(r.data) ? { lista: r.data } : { lista: (r.data || {}).lista || [], corte: (r.data || {}).corte, sin_corte: (r.data || {}).sin_corte };
       if (S.sec === "fin") dibujar();
     }
     const corteTxt = c => c ? `Datos al <b>${fLarga(c.fecha)}</b> · se actualizan una vez por semana, después de la conciliación bancaria.` : "";
@@ -764,9 +773,10 @@ window.PortalATR = (() => {
       if (S.fin.error) return tabs + `<div class="ptl-aviso rojo">${esc(S.fin.error)}</div>`;
       if (S.fin.sin_corte) return tabs + `<div class="ptl-caja"><div class="ptl-vacio"><div class="ico">🗓️</div>Los datos de tus obras se publican una vez por semana, después de la conciliación bancaria. Aún no hay una publicación.</div></div>`;
       const T = S.fin.totales || {}, v = k => Number(T[k] || 0);
-      const cerr = o => ["Cerrada", "Renuncia", "Finalizada"].includes(o.estado);
+      const fin = o => ["Cerrada", "Finalizada"].includes(o.estado) || Number(o.avance_pct) >= 1;   // finalizada: cerrada, finalizada o con 100% de avance
+      const cerr = o => fin(o) || o.estado === "Renuncia";
       const q = (S.finQ || "").trim().toLowerCase();
-      const L = (S.fin.obras || []).filter(o => (S.finF === "todas" || (S.finF === "cerradas" ? cerr(o) : !cerr(o)))
+      const L = (S.fin.obras || []).filter(o => (S.finF === "todas" || (S.finF === "finalizadas" ? fin(o) : !cerr(o)))
                                             && (!q || [o.obra, o.cliente, o.estado].join(" ").toLowerCase().includes(q)));
       const n = f => (S.fin.obras || []).filter(f).length;
       let h = tabs + `<div class="ptl-aviso azul fin-corte">🗓️ ${corteTxt(S.fin.corte)}</div>
@@ -777,12 +787,12 @@ window.PortalATR = (() => {
           <div class="ptl-kpi total"><div class="t">Saldo en tus obras</div><div class="v">${mon(S.fin.saldo)}</div><div class="s">Pagos efectivos</div></div>
         </div>
         <div class="ptl-filtros" style="align-items:center;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-          <div class="onb-seg">${[["activas", `Activas (${n(o => !cerr(o))})`], ["cerradas", `Cerradas (${n(cerr)})`], ["todas", "Todas"]].map(([k, t]) => `<button data-finf="${k}" class="${S.finF === k ? "on" : ""}">${t}</button>`).join("")}</div>
+          <div class="onb-seg">${[["activas", `Activas (${n(o => !cerr(o))})`], ["finalizadas", `Finalizadas (${n(fin)})`], ["todas", "Todas"]].map(([k, t]) => `<button data-finf="${k}" class="${S.finF === k ? "on" : ""}">${t}</button>`).join("")}</div>
           <input class="ptl-buscar" data-finq="1" value="${esc(S.finQ || "")}" placeholder="Buscar obra o cliente…"></div>`;
       if (!L.length) return h + `<div class="ptl-caja"><div class="ptl-vacio"><div class="ico">—</div>No hay obras en esta vista.</div></div>`;
       h += `<div class="ptl-caja" style="overflow:auto"><table class="ptl-tabla ptl-fin"><thead><tr><th>Obra</th><th class="n">Contrato</th>
         ${FIN_COLS.map(([, t]) => `<th class="n">${t}</th>`).join("")}<th class="n">Saldo en obra</th><th></th></tr></thead><tbody>
-        ${L.map(o => `<tr><td class="t-con"><div class="c">${esc(o.cliente || "(sin cliente)")}</div><div class="d">${esc(o.obra)} · ${esc(o.estado || "")}${o.avance_pct != null ? ` · ${Math.round(100 * o.avance_pct)}%` : ""}</div></td>
+        ${L.map(o => `<tr><td class="t-con"><div class="c">${esc(cU(o.cliente) || "(SIN CLIENTE)")}</div><div class="d">${esc(o.obra)} · ${esc(o.estado || "")}${o.avance_pct != null ? ` · ${Math.round(100 * o.avance_pct)}%` : ""}</div></td>
           <td class="n">${o.contrato == null ? "" : clp(o.contrato)}</td>
           ${FIN_COLS.map(([k]) => { const x = finVal(o, k); return `<td class="n">${x ? mon(x) : `<span class="d">—</span>`}</td>`; }).join("")}
           <td class="n t-mon"><b>${mon(o.saldo)}</b></td>
@@ -801,12 +811,13 @@ window.PortalATR = (() => {
       if (S.cal.error) return `<div class="ptl-aviso rojo">${/does not exist|schema cache|function/i.test(S.cal.error) ? "Falta ejecutar 214_portal_corte_semanal.sql." : esc(S.cal.error)}</div>`;
       const ini = lunes(new Date()); ini.setDate(ini.getDate() + 7 * (S.calSem || 0));
       const dias = [...Array(7)].map((_, i) => { const d = new Date(ini); d.setDate(d.getDate() + i); return iso(d); });
+      if (S.cal.sin_corte) return `<div class="ptl-caja"><div class="ptl-vacio"><div class="ico">🗓️</div>El calendario de pagos se publica una vez por semana, después de la conciliación bancaria. Aún no hay una publicación.</div></div>`;
       const sem = S.cal.lista.filter(x => dias.includes(String(x.fecha).slice(0, 10)));
       const tot = sem.reduce((a, x) => a + Number(x.monto || 0), 0), hoy = iso(new Date());
       const et = S.calSem ? (S.calSem > 0 ? (S.calSem === 1 ? "Próxima semana" : `En ${S.calSem} semanas`) : (S.calSem === -1 ? "Semana pasada" : `Hace ${-S.calSem} semanas`)) : "Esta semana";
       const est = x => `<span class="ptl-est ${x.pagado ? "Pagada" : "En-revisión"}">${x.pagado ? "Pagado" : String(x.fecha).slice(0, 10) < hoy ? "En proceso de pago" : "Programado"}</span>`;
       const porDia = dias.map((d, i) => ({ d, i, L: sem.filter(x => String(x.fecha).slice(0, 10) === d) }));
-      return `<div class="cal-cab"><button class="ptl-btn sec chico" data-calsem="-1">‹ Anterior</button>
+      return `${S.cal.corte ? `<div class="ptl-aviso azul fin-corte">🗓️ ${corteTxt(S.cal.corte)}</div>` : ""}<div class="cal-cab"><button class="ptl-btn sec chico" data-calsem="-1">‹ Anterior</button>
           <div><b>${et}</b><div class="d">${fLarga(dias[0])} al ${fLarga(dias[6])}</div></div>
           <button class="ptl-btn sec chico" data-calsem="1">Siguiente ›</button>${S.calSem ? `<button class="ptl-link" data-calsem="0">Volver a esta semana</button>` : ""}
           <span class="cal-tot">${sem.length} pago(s) · <b>${clp(tot)}</b></span></div>
@@ -815,7 +826,7 @@ window.PortalATR = (() => {
         ${porDia.filter(x => x.L.length).map(x => `<div class="ptl-caja cal-lista"><div class="doc-cab" style="cursor:default"><div><b>${(d => d[0].toUpperCase() + d.slice(1))(DIAS[(x.i + 1) % 7])} ${fLarga(x.d)}</b></div>
             <span class="d">${x.L.length} pago(s) · <b>${clp(x.L.reduce((a, y) => a + Number(y.monto || 0), 0))}</b></span></div>
           <table class="ptl-tabla"><thead><tr><th>Obra</th><th>Concepto</th><th>Pagado a</th><th>N° factura</th><th class="n">Monto</th><th>Estado</th></tr></thead><tbody>
-          ${x.L.map(y => `<tr><td><div class="c">${esc(y.cliente || "")}</div><div class="d">${esc(y.obra || "")}</div></td><td>${esc(y.concepto)}</td><td>${esc(y.pagado_a || "")}</td>
+          ${x.L.map(y => `<tr><td><div class="c">${esc(cU(y.cliente))}</div><div class="d">${esc(y.obra || "")}</div></td><td>${esc(y.concepto)}</td><td>${esc(y.pagado_a || "")}</td>
             <td>${esc(y.factura || "")}</td><td class="n"><b>${clp(y.monto)}</b></td><td>${est(y)}</td></tr>`).join("")}</tbody></table></div>`).join("")
           || `<div class="ptl-caja"><div class="ptl-vacio"><div class="ico">🗓️</div>No hay pagos en esta semana.</div></div>`}
         <p class="ptl-nota">Los pagos de tus obras (a proveedores y transferencias a tu franquicia) que van en las solicitudes de pago enviadas a Contabilidad, en su fecha de pago. «Pagado» cuando Contabilidad ya lo pagó.</p>`;
@@ -834,7 +845,7 @@ window.PortalATR = (() => {
       const fondo = document.createElement("div"); fondo.className = "ptl ptl-fondo";
       const cuerpo = `
           <div class="hj-grid">
-            ${bloque("Cliente", "👤", fila("Nombre", esc(e.cliente || "")) + fila("RUT", esc(rutF(e.rut_cliente))) + fila("Representante legal", esc(e.rrll || "")))}
+            ${bloque("Cliente", "👤", fila("Nombre", esc(cU(e.cliente))) + fila("RUT", esc(rutF(e.rut_cliente))) + fila("Representante legal", esc(e.rrll || "")))}
             ${bloque("Contrato", "📄", fila("Fecha de contrato", e.fecha_contrato ? fec(e.fecha_contrato) : "") + fila("Monto neto", e.monto_neto_contrato == null ? "" : clp(e.monto_neto_contrato)) + fila("Monto total (IVA incluido)", e.monto_total_contrato == null ? "" : clp(e.monto_total_contrato)))}
             ${bloque("Avance de la obra", "🏗️", fila("Estado", esc(e.estado || "")) + fila("Avance", pct(e.avance_pct)) + fila("Fecha de inicio", e.fecha_inicio ? fec(e.fecha_inicio) : "") + fila("Fecha de término", e.fecha_termino ? fec(e.fecha_termino) : ""))}
             ${bloque("Canal y royalties", "🤝", fila("Canal", esc(e.canal || "")) + fila("Royalty canal", pct(e.royalty_canal_pct)) + fila("Royalty marketing", pct(e.royalty_marketing_pct)))}
@@ -849,7 +860,7 @@ window.PortalATR = (() => {
               <td><span class="d">${esc(m.medio_pago || "")}</span></td><td>${m.factura ? (/^Pago cliente/.test(m.item || "") ? esc(m.factura) : folios(m.factura)) : ""}</td><td><span class="d">${esc(m.proveedor || "")}</span></td></tr>`).join("")
               || `<tr><td colspan="7"><span class="d">Sin movimientos.</span></td></tr>`}</tbody></table></div>
           <p class="ptl-nota">Pagado = confirmado en la cartola del banco. Aplicado = descuento o cargo registrado sin movimiento bancario.</p>`;
-      fondo.innerHTML = `<div class="ptl-modal" style="width:min(980px,100%)"><div class="mc"><div><h3>${esc(e.cliente || "")}</h3><div class="d" style="font-size:12px;color:var(--p-gris);margin-top:2px">Obra ${esc(e.obra || cod)}</div></div>
+      fondo.innerHTML = `<div class="ptl-modal" style="width:min(980px,100%)"><div class="mc"><div><h3>${esc(cU(e.cliente))}</h3><div class="d" style="font-size:12px;color:var(--p-gris);margin-top:2px">${esc(e.obra || cod)}</div></div>
           <div style="display:flex;gap:8px;align-items:center"><button class="ptl-btn sec chico" data-imp="1">Descargar PDF</button><button class="mx" aria-label="Cerrar">×</button></div></div>
         <div class="mb"><div class="hj-corte">Datos al ${fLarga((d.corte || {}).fecha)}</div>${cuerpo}</div></div>`;
       document.body.appendChild(fondo);
@@ -879,7 +890,7 @@ window.PortalATR = (() => {
       const x0 = M + (lw ? lw + 5 : 0);
       doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(...CAFE); doc.text("Resumen de la obra", x0, y + 4.5);
       doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...GRIS);
-      doc.text(String(e.cliente || ""), x0, y + 9.5); doc.text(`Obra ${e.obra || ""}`, x0, y + 13.5);
+      doc.text(cU(e.cliente), x0, y + 9.5); doc.text(String(e.obra || ""), x0, y + 13.5);
       doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(...TINTA);
       const rs = doc.splitTextToSize(String(ses.razon_social || ""), 75); doc.text(rs, W - M, y + 4, { align: "right" });
       doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...GRIS); doc.text(`Franquicia ${ses.franquicia || ""}`, W - M, y + 4 + rs.length * 4, { align: "right" });
@@ -902,7 +913,7 @@ window.PortalATR = (() => {
       const kv = (l, v) => v == null || v === "" ? null : [l, String(v)];
       const par = (t1, f1, t2, f2) => { const n = Math.max(f1.length, f2.length, 1), alto = HH + n * RH + 1;
         caja(M, y, t1, f1, alto); caja(M + BW + 5, y, t2, f2, alto); y += alto + 4; };
-      par("Cliente", [kv("Nombre", e.cliente), kv("RUT", rutF(e.rut_cliente)), kv("Representante legal", e.rrll)].filter(Boolean),
+      par("Cliente", [kv("Nombre", cU(e.cliente)), kv("RUT", rutF(e.rut_cliente)), kv("Representante legal", e.rrll)].filter(Boolean),
           "Contrato", [kv("Fecha de contrato", e.fecha_contrato ? fec(e.fecha_contrato) : ""), kv("Monto neto", e.monto_neto_contrato == null ? "" : clp(e.monto_neto_contrato)), kv("Monto total (IVA incluido)", e.monto_total_contrato == null ? "" : clp(e.monto_total_contrato))].filter(Boolean));
       par("Avance de la obra", [kv("Estado", e.estado), kv("Avance", pct(e.avance_pct)), kv("Fecha de inicio", e.fecha_inicio ? fec(e.fecha_inicio) : ""), kv("Fecha de término", e.fecha_termino ? fec(e.fecha_termino) : "")].filter(Boolean),
           "Canal y royalties", [kv("Canal", e.canal), kv("Royalty canal", pct(e.royalty_canal_pct)), kv("Royalty marketing", pct(e.royalty_marketing_pct))].filter(Boolean));
@@ -945,7 +956,7 @@ window.PortalATR = (() => {
         doc.text("AQUÍ Tu Remodelación · Portal de franquiciados", M, H - 8);
         doc.text(`${impreso} · Página ${i} de ${n}`, W - M, H - 8, { align: "right" });
       }
-      doc.save(`Resumen de la obra - ${e.cliente || e.obra || ""}.pdf`);
+      doc.save(`Resumen de la obra - ${cU(e.cliente) || e.obra || ""}.pdf`);
       if (btn) { btn.disabled = false; btn.textContent = "Descargar PDF"; }
     }
 
@@ -978,7 +989,7 @@ window.PortalATR = (() => {
       if (gen.length) h += `<div class="ptl-caja doc-obra"><div class="doc-cab" data-docab="-"><span class="doc-ic">${abierta("-") ? "📂" : "📁"}</span><div><b>Documentos de la franquicia</b> <span class="d">arriendo, plataforma, cartelería, canon y otros</span></div>
           <span class="onb-cnt ok">${gen.length}</span></div>${abierta("-") ? docFilas(gen) : ""}</div>`;
       h += carp.map(c => `<div class="ptl-caja doc-obra"><div class="doc-cab" data-docab="${esc(c.obra)}"><span class="doc-ic">${abierta(c.obra) ? "📂" : "📁"}</span>
-          <div><b>${esc(c.cliente || "(sin cliente)")}</b> <span class="d">${esc(c.obra)} · ${esc(c.estado || "")}</span></div><span class="onb-cnt ok">${c.ver.length}</span></div>
+          <div><b>${esc(String(c.cliente || "(sin cliente)").toUpperCase())}</b> <span class="d">${esc(c.obra)} · ${esc(c.estado || "")}</span></div><span class="onb-cnt ok">${c.ver.length}</span></div>
         ${abierta(c.obra) ? docFilas(c.ver) : ""}</div>`).join("");
       return h;
     }
@@ -987,6 +998,7 @@ window.PortalATR = (() => {
     S.cont.onclick = e => {
       const t = e.target;
       const f = t.closest("[data-f]"); if (f) { S.filtro = f.dataset.f; S.tab = "deudas"; return dibujar(); }
+      if (t.closest("[data-irpagos]")) { S.tab = "pagos"; return dibujar(); }
       const ci = t.closest("[data-centralir]"); if (ci) return centralCambiar(ci.dataset.centralir);
       const sc = t.closest("[data-sec]"); if (sc) { S.sec = sc.dataset.sec; S.onbMsg = ""; return dibujar(); }
       const ff = t.closest("[data-finf]"); if (ff) { S.finF = ff.dataset.finf; return dibujar(); }
